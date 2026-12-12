@@ -3,6 +3,7 @@ local M = {}
 local snapshots = require('phrase_lookup')
 local local_codes = {}
 local local_order = {}
+local pending, retry_order = {}, {}
 
 function M.compact(code)
   return (code:gsub('u:','v'):gsub('ü','v'):gsub("[' ’]",''))
@@ -19,29 +20,52 @@ local function valid_word(word)
 end
 
 local function root() return rime_api.get_user_data_dir() end
-local function read_rows(file, groups)
-  for line in file:lines() do
-    local word,code,count,last=line:match('^([^\t]+)\t([a-z]+)\t(%d+)\t(%d+)$')
-    if word then
-      count,last=tonumber(count),tonumber(last)
-      if count>0 and count<=1000000 and #code<=128 and valid_word(word) then
-        groups[code]=groups[code] or {}
-        groups[code][word]={count=count,last=last}
-      end
-    end
-  end
+local function merge(rows,word,count,last)
+  local previous=rows[word] or {count=0,last=0}
+  rows[word]={count=math.max(previous.count,count),last=math.max(previous.last,last)}
 end
 
-local function local_group(code)
-  local path=root()..'/selection-learning/'..code..'.tsv'
-  if not local_codes[path] then
-    local groups={}
-    local file=io.open(path,'r') or io.open(path..'.new','r') or io.open(path..'.old','r')
-    if file then read_rows(file,groups);file:close() end
-    local_codes[path]=groups[code] or {}
-    local_order[#local_order+1]=path
-    if #local_order>128 then local_codes[table.remove(local_order,1)]=nil end
+local function read_rows(file,expected)
+  local rows={}
+  for line in file:lines() do
+    if line~='' and line:sub(1,1)~='#' then
+      local word,code,count,last=line:match('^([^\t]+)\t([a-z]+)\t(%d+)\t(%d+)\r?$')
+      if code~=expected or #count>7 or #last>16 or not valid_word(word) then return nil end
+      count,last=tonumber(count),tonumber(last)
+      if count<1 or count>1000000 or last>9000000000000000 then return nil end
+      merge(rows,word,count,last)
+    end
   end
+  return rows
+end
+
+local function local_group(code,retry)
+  local path=root()..'/selection-learning/'..code..'.tsv'
+  if pending[path] then return pending[path].group,path end
+  if local_codes[path]==nil or (retry and local_codes[path]==false) then
+    -- Match the sync reader: never use a prefix from a broken recovery file
+    -- as the baseline for the next selection.
+    local own,found={},false
+    for _,suffix in ipairs({'','.new','.old'}) do
+      local file=io.open(path..suffix,'r')
+      if file then
+        found=true
+        local ok,rows=pcall(read_rows,file,code)
+        file:close()
+        if ok and rows then
+          for word,row in pairs(rows) do merge(own,word,row.count,row.last) end
+        end
+      end
+    end
+    if local_codes[path]==nil then
+      local_order[#local_order+1]=path
+      if #local_order>128 then local_codes[table.remove(local_order,1)]=nil end
+    end
+    -- Cache failure until the next selection, rather than rereading every key.
+    if found and not next(own) then own=false end
+    local_codes[path]=own
+  end
+  if not local_codes[path] then return {},nil end
   return local_codes[path],path
 end
 
@@ -72,8 +96,7 @@ function M.ranking(raw)
     latest_remote=math.max(latest_remote,row.last)
   end
   for word,row in pairs(own) do
-    local previous=merged[word] or {count=0,last=0}
-    merged[word]={count=math.max(previous.count,row.count),last=math.max(previous.last,row.last)}
+    merge(merged,word,row.count,row.last)
     if row.last>latest_local then latest_local,preferred=row.last,word end
   end
   -- Older remote totals cannot pin a word above a newer explicit local choice.
@@ -81,10 +104,49 @@ function M.ranking(raw)
   return merged,preferred
 end
 
+local function publish(temporary,path)
+  if os.rename(temporary,path) then return true end
+  -- Windows CRT rename does not replace an existing destination. Never
+  -- remove the recovery copy when the main file is already missing.
+  if package.config:sub(1,1)~='\\' then return false end
+  local current=io.open(path,'r')
+  if not current then return false end
+  current:close()
+  local backup=path..'.old'
+  os.remove(backup)
+  if not os.rename(path,backup) then return false end
+  if os.rename(temporary,path) then
+    os.remove(backup)
+    return true
+  end
+  os.rename(backup,path)
+  return false
+end
+
+local function save(path,code,group)
+  -- A failed write may leave a valid prefix. Both readers ignore .tmp.
+  local temporary=path..'.tmp'
+  local file=io.open(temporary,'w')
+  if not file then return false end
+  local words={};for text in pairs(group) do words[#words+1]=text end;table.sort(words)
+  local ok=file:write('# Local selection aggregates:1\n')
+  for _,text in ipairs(words) do
+    if not ok then break end
+    local row=group[text]
+    ok=file:write(text,'\t',code,'\t',string.format('%.0f',row.count),'\t',string.format('%.0f',row.last),'\n')
+  end
+  ok=ok and file:flush()
+  local closed=file:close()
+  if ok and closed and publish(temporary,path) then return true end
+  os.remove(temporary)
+  return false
+end
+
 function M.record(raw,word,native_count)
   local code=M.compact(raw)
   if #code>128 or not code:match('^[a-z]+$') or not valid_word(word) then return end
-  local group,path=local_group(code)
+  local group,path=local_group(code,true)
+  if not path then return end -- Preserve unreadable originals for recovery.
   local previous=group[word] or {count=0,last=0}
   local baseline=historical(code)[word]
   local latest=0
@@ -93,28 +155,22 @@ function M.record(raw,word,native_count)
   local now=os.time()*1000
   group[word]={count=math.min(1000000,math.max(previous.count+1,(native_count or 0)+1,(baseline and baseline.count or 0)+1)),
     last=math.max(now,math.min(now+300000,latest+1))}
-  local words={};for text in pairs(group) do words[#words+1]=text end;table.sort(words)
-  -- Small per-input aggregate files avoid rewriting the whole user's profile.
-  local file=io.open(path..'.new','w')
-  if not file then return end
-  file:write('# Local selection aggregates:1\n')
-  for _,text in ipairs(words) do
-    local row=group[text]
-    file:write(text,'\t',code,'\t',string.format('%.0f',row.count),'\t',string.format('%.0f',row.last),'\n')
+  if not save(path,code,group) then
+    if not pending[path] then
+      pending[path]={code=code,group=group}
+      retry_order[#retry_order+1]=path
+    end
+    return
   end
-  file:close()
-  if not os.rename(path..'.new',path) then
-    -- Windows CRT rename does not replace an existing destination. Keep a
-    -- recoverable aggregate across both renames; never append selection events.
-    if package.config:sub(1,1)=='\\' then
-      os.remove(path..'.old')
-      local moved=os.rename(path,path..'.old')
-      if os.rename(path..'.new',path) then
-        os.remove(path..'.old')
-      elseif moved then
-        os.rename(path..'.old',path)
-      end
-    else os.remove(path..'.new') end
+  -- Coalesce by reading and retry at most one other dirty aggregate per
+  -- successful selection. Neither a lookup nor a retry increments a count.
+  pending[path]=nil
+  if #retry_order==0 then return end
+  local other=table.remove(retry_order,1)
+  local entry=pending[other]
+  if entry then
+    if save(other,entry.code,entry.group) then pending[other]=nil
+    else retry_order[#retry_order+1]=other end
   end
 end
 

@@ -72,7 +72,8 @@ def sync(config_path, root):
         try:
             config = json.loads(config_path.read_text('utf-8-sig'))
             native = rime_learning(root)
-            own = local_learning(root,native)
+            pending = set()
+            own = local_learning(root,native,pending)
             words = local_words(root,native)
             for source in [config_path.parent/'microsoft-phrases.tsv',root/'cloud-phrases.tsv']:
                 if source.exists():
@@ -85,7 +86,7 @@ def sync(config_path, root):
             snapshot(root/'local-native-learning.tsv',encode_learning(native,comments=False))
             snapshot(root/'cloud-phrases.tsv',encode(merged))
             if supported: snapshot(root/'cloud-learning.tsv',encode_learning(learned,comments=False))
-            status = {'success':True,'words':len(merged),'uploaded_words':len(words),'local_learned_words':len(own),'learning_supported':supported,'learned_words':len(learned),'at':time.time()}
+            status = {'success':True,'words':len(merged),'uploaded_words':len(words),'local_learned_words':len(own),'learning_supported':supported,'learned_words':len(learned),'pending_learning_codes':len(pending),'at':time.time()}
             atomic(config_path.parent/'status.json',json.dumps(status,indent=2).encode())
             return status
         finally:

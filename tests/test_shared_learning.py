@@ -30,6 +30,47 @@ class SharedLearningTest(unittest.TestCase):
             self.assertEqual(parse_learning(exchange(db, {}, {word: (1, 500)}, 'phone')), {word: (5, 2000)})
             self.assertEqual(parse_learning(exchange(db, {}, {word: (4, 3000)}, 'phone')), {word: (6, 3000)})
 
+    def test_three_devices_repeated_and_out_of_order(self):
+        word = ('小鲸', 'xiaojing')
+        with database(':memory:') as db:
+            for device, n in [('A', 2), ('B', 3), ('C', 1), ('A', 1), ('B', 3)]:
+                result = exchange(db, {}, {word: (n, 100*n)}, device)
+            self.assertEqual(parse_learning(result), {word: (6, 300)})
+            result = exchange(db, {}, {word: (3, 400)}, 'A')
+            self.assertEqual(parse_learning(result), {word: (7, 400)})
+
+    def test_future_replay_and_old_snapshots_cannot_advance_recency(self):
+        word = ('小鲸', 'xiaojing')
+        future = 999999999999
+        def send(device, count, stamp, now):
+            return parse_learning(exchange(db, {}, {word: (count, stamp)}, device, now))[word]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'db'
+            with database(path) as db:
+                self.assertEqual(send('A', 2, future, 1000), (2, 1300000))
+                self.assertEqual(send('B', 2, 1301000, 1001), (4, 1301000))
+            with database(path) as db:
+                for now in (1002, 999):
+                    self.assertEqual(send('A', 2, future, now), (4, 1301000))
+                self.assertEqual(send('A', 3, 1303000, 1003), (5, 1303000))
+                self.assertEqual(send('A', 2, future, 1004), (5, 1303000))
+                self.assertEqual(send('A', 1000000, future, 1005), (1000000, 1305000))
+                self.assertEqual(send('A', 1000000, future + 1, 1006), (1000000, 1306000))
+                self.assertEqual(send('A', 1000000, future + 1, 1007), (1000000, 1306000))
+
+    def test_upgrade_keeps_existing_counts_and_clipped_times(self):
+        word = ('只', 'zhi')
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'legacy'
+            with sqlite3.connect(path) as db:
+                db.execute('CREATE TABLE learning (device TEXT, word TEXT, code TEXT, count INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY(device,word,code))')
+                db.execute('INSERT INTO learning VALUES(?,?,?,?,?)', ('A', *word, 2, 1300000))
+            with database(path) as db:
+                for now in (1002, 1010):
+                    result = exchange(db, {}, {word: (2, 999999999999)}, 'A', now)
+                    self.assertEqual(parse_learning(result), {word: (2, 1300000)})
+                self.assertEqual(parse_learning(exchange(db, {}, {word: (3, 1302000)}, 'A', 1011)), {word: (3, 1302000)})
+
     def test_import_frequency_is_not_a_selection_counter(self):
         with tempfile.TemporaryDirectory() as folder, database(Path(folder)/'db') as db:
             raw=exchange(db, {('凪', 'zhi'): 1000000}, {('只', 'zhi'): (1, 1000)}, 'phone')

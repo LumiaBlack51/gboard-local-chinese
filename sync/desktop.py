@@ -62,7 +62,8 @@ def sync(config_path, rime):
         cloud=args.rime/'cloud-phrases.tsv'
         if cloud.exists():
             for key,n in parse(cloud.read_bytes()).items(): words[key]=max(words.get(key,0),n)
-        raw=packet(words,local_learning(args.rime,native))
+        pending=set()
+        raw=packet(words,local_learning(args.rime,native,pending))
         if config.get('systemTrust',False):
             tls=ssl.create_default_context()
         else:
@@ -96,7 +97,7 @@ def sync(config_path, rime):
             if learning_supported:
                 data=encode_learning(learned,comments=False)
                 atomic(args.rime/'cloud-learning.tsv',('# snapshot '+hashlib.sha256(data).hexdigest()+'\n').encode()+data)
-            save_status(args.config.parent,{'success':True,'words':len(merged),'learning_supported':learning_supported,'learned_words':len(learned)})
+            save_status(args.config.parent,{'success':True,'words':len(merged),'learning_supported':learning_supported,'learned_words':len(learned),'pending_learning_codes':len(pending)})
             print('Phrase sync complete:',len(merged),'words;',len(learned),'learned entries')
         finally:
             stopped.set();watcher.join(timeout=1)

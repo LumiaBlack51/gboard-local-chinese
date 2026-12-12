@@ -48,7 +48,15 @@ public final class KeyboardGestures {
   private static void render(View root,State state){if(root==null)return;if(!EnhancedHook.chineseActive()){state.board=false;if(root.getForeground()==state.drawing){root.setForeground(state.original);root.invalidate();}return;}keys(root,state);state.board=LocalSettings.handwriting(root.getContext())&&LocalSettings.board(root.getContext());
     state.board=state.board&&EnhancedHook.handwritingReady();root.setForeground((state.board||!state.strokes.isEmpty()||!state.ghosts.isEmpty())&&!state.letters.isEmpty()?state.drawing:state.original);root.invalidate();}
   public static void refresh(){if(Looper.myLooper()!=Looper.getMainLooper()){new Handler(Looper.getMainLooper()).post(KeyboardGestures::refresh);return;}for(Map.Entry<View,State> entry:roots.entrySet())render(entry.getKey(),entry.getValue());}
-  public static void reset(){if(Looper.myLooper()!=Looper.getMainLooper()){new Handler(Looper.getMainLooper()).post(KeyboardGestures::reset);return;}for(Map.Entry<View,State> entry:roots.entrySet()){State s=entry.getValue();clear(s);stopHold(s);recycleDown(s);s.captured=s.space=s.letter=s.ink=s.blocked=s.routed=false;render(entry.getKey(),s);}ComposingLens.hide();}
+  public static void reset(){
+    if(Looper.myLooper()!=Looper.getMainLooper()){new Handler(Looper.getMainLooper()).post(KeyboardGestures::reset);return;}
+    for(Map.Entry<View,State> entry:roots.entrySet()){
+      State s=entry.getValue();clear(s);stopHold(s);recycleDown(s);
+      s.session=null;s.key=null;s.rawBefore="";
+      s.captured=s.space=s.letter=s.ink=s.blocked=s.routed=false;render(entry.getKey(),s);
+    }
+    ComposingLens.hide();
+  }
   public static void detached(View root){State s=roots.remove(root);NumericMode.detached(root);CapsMode.detached(root);if(s!=null){clear(s);stopHold(s);recycleDown(s);root.setForeground(s.original);}}
   private static boolean nativeDispatch;
   static void nativeTouch(View root,MotionEvent event){State state=roots.get(root);if(state!=null)state.bypass=true;nativeDispatch=true;try{root.dispatchTouchEvent(event);}finally{nativeDispatch=false;if(state!=null)state.bypass=false;}}

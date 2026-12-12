@@ -47,6 +47,33 @@ class AggregateChecks(unittest.TestCase):
             (local/'zhongwen.tsv.new').write_bytes(encode_learning({('中文','zhongwen'):(3,456)},comments=False))
             self.assertEqual(rime_learning(root),{('中文','zhongwen'):(2,0)})
             self.assertEqual(local_learning(root),{('中文','zhongwen'):(3,456)})
+
+    def test_corrupt_copy_cannot_block_other_readings_or_publish_a_prefix(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            local = root/'selection-learning'
+            local.mkdir()
+            word = ('小鲸', 'xiaojing')
+            other = ('行', 'xing')
+            current = encode_learning({word: (2, 123)}, comments=False)
+            newer = encode_learning({word: (3, 150)}, comments=False)
+            (local/'xing.tsv').write_bytes(encode_learning({other: (1, 124)}, comments=False))
+            (local/'xiaojing.tsv').write_bytes(current)
+            (local/'xiaojing.tsv.old').write_bytes(encode_learning({word: (1, 125)}, comments=False))
+            recovery = local/'xiaojing.tsv.new'
+            (local/'xiaojing.tsv.tmp').write_bytes(newer)
+            for tail in ('小鲸\txiaojing\t'.encode(), b'\xe5\xb0', '行\txing\t9\t200\n'.encode()):
+                recovery.write_bytes(newer + tail)
+                self.assertEqual(local_learning(root), {word: (2, 125), other: (1, 124)})
+                self.assertEqual(recovery.read_bytes(), newer + tail)
+            (local/'xiaojing.tsv.old').write_bytes(b'bad')
+            (local/'xiaojing.tsv').unlink()
+            pending = set()
+            self.assertEqual(local_learning(root, pending=pending), {other: (1, 124)})
+            self.assertEqual(pending, {'xiaojing'})
+            recovery.write_bytes(newer)
+            self.assertEqual(local_learning(root), {word: (3, 150), other: (1, 124)})
+
     @unittest.skipUnless(sys.platform=='win32','Windows power and lock APIs')
     def test_battery_skips_network_and_duplicate_invocations_skip(self):
         import windows

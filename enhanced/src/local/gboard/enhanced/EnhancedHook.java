@@ -46,8 +46,24 @@ public final class EnhancedHook {
       if(!processor.getClass().getName().endsWith("HmmPinyinQwertyDecodeProcessor")){if(type==2){if(active!=null)active.splitPhrases.reset();active=null;KeyboardGestures.reset();}return false;}
       if(type==2){RimeBridge.prepare((Context)get(processor,"u"));HandwritingBridge.prepare((Context)get(processor,"u"));}
       Session s=sessions.get(processor);
-      if(s==null){s=new Session(processor);sessions.put(processor,s);}
+      if(type==25||type==26){
+        // Session holds its processor strongly, so weak keys alone cannot release it.
+        if(s==null)return false;
+        try{
+          if(RimeBridge.ready&&s.id!=0)endComposition(s);
+        }finally{
+          sessions.remove(processor);
+          boolean current=active==s;if(current)active=null;
+          long id=s.id;s.id=0;
+          try{if(id!=0)RimeBridge.destroy(id);}
+          finally{if(current)KeyboardGestures.reset();}
+        }
+        return false;
+      }
+      // Ignore callbacks arriving after close, until a new editor supplies its privacy flags.
+      if(s==null&&type!=2)return false;
       if(type==2){
+        if(s==null){s=new Session(processor);sessions.put(processor,s);}
         s.splitPhrases.reset();s.pagedWords.clear();s.nextNative=-1;
         if(s.id!=0){RimeBridge.destroy(s.id);s.id=0;}
         EditorInfo editor=(EditorInfo)get(event,"b");
@@ -73,22 +89,24 @@ public final class EnhancedHook {
         }
         return true;
       }
-      if(type==15||type==20||type==25||type==26){
+      if(type==15||type==20){
         // The native expansion command also sends a decoder-reset event.
         // Keep the same candidates while its panel is being opened.
         if(type==15&&(s.openingCandidates||isExpansionEvent(get(event,"i")))){s.openingCandidates=false;return true;}
-        s.splitPhrases.reset();
-        if(s.handwriting)cancelInk();
-        if(s.composing)finish(s);
-        s.splitPhrases.reset();
-        if(s.suggesting)dismiss(s);
-        if(type==25||type==26){RimeBridge.destroy(s.id);s.id=0;if(active==s)active=null;KeyboardGestures.reset();}
+        endComposition(s);
         return false;
       }
       // Do not allow the native HMM callback to overwrite the Rime candidate list.
       if((s.composing||s.suggesting||s.handwriting)&&(type==31||type==6))return true;
       return false;
     }catch(Throwable error){Log.e("LocalChinese","Adapter failure",error);return false;}
+  }
+  private static void endComposition(Session s)throws Exception {
+    s.splitPhrases.reset();
+    if(s.handwriting&&s==active)cancelInk();
+    if(s.composing)finish(s);
+    s.splitPhrases.reset();
+    if(s.suggesting)dismiss(s);
   }
   private static void choose(Session s,Candidate chosen)throws Exception {
     String learningCode=s.composing&&!s.privateMode?s.raw:"";

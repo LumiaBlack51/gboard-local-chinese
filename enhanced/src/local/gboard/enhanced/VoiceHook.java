@@ -26,14 +26,17 @@ public final class VoiceHook {
       Method method=eventCode;if(method==null){method=event.getClass().getDeclaredMethod("a");method.setAccessible(true);eventCode=method;}
       int code=(Integer)method.invoke(event);VoiceUndo.clear();if(code!=-10042&&code!=-10217&&code!=-10108)return false;
       InputMethodService service=(InputMethodService)owner;EditorInfo editor=service.getCurrentInputEditorInfo();
-      if(editor==null)return true;Diagnostics.trace(service,"voice command; editor="+editor.packageName);
-      int variation=editor.inputType&0xfff;
-      if((editor.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0||variation==0x81||variation==0x91||variation==0xe1||variation==0x12){Toast.makeText(service,"隐私或密码输入中不启用麦克风",Toast.LENGTH_SHORT).show();return true;}
+      if(!allowsVoice(editor)){
+        if(active!=null&&active.service==service)cancel(active);
+        if(editor!=null)Toast.makeText(service,"隐私或密码输入中不启用麦克风",Toast.LENGTH_SHORT).show();
+        return true;
+      }
+      Diagnostics.trace(service,"voice command; editor="+editor.packageName);
       if(service.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){service.startActivity(new Intent(service,VoicePermissionActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));return true;}
       if(service.getPackageManager().checkSignatures(service.getPackageName(),HELPER)!=PackageManager.SIGNATURE_MATCH){Toast.makeText(service,"请安装配套的中英离线语音服务",Toast.LENGTH_LONG).show();return true;}
       if(service.getPackageManager().checkPermission(Manifest.permission.RECORD_AUDIO,HELPER)!=PackageManager.PERMISSION_GRANTED){service.startActivity(new Intent().setComponent(new ComponentName(HELPER,"local.gboard.voice.PermissionActivity")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));return true;}
       if(active!=null)return true;EnhancedHook.finishActive();show(service,editor);return true;
-    }catch(Throwable failure){if(active!=null&&active.service==owner){cancel(active);active=null;}android.util.Log.e("LocalVoice","Voice panel failed",failure);Toast.makeText((Context)owner,"本地语音暂不可用",Toast.LENGTH_SHORT).show();return true;}
+    }catch(Throwable failure){if(active!=null&&active.service==owner)cancel(active);android.util.Log.e("LocalVoice","Voice panel failed",failure);Toast.makeText((Context)owner,"本地语音暂不可用",Toast.LENGTH_SHORT).show();return true;}
   }
   private static void show(InputMethodService service,EditorInfo editor){
     Run run=new Run();run.service=service;run.editor=editor;active=run;
@@ -51,17 +54,38 @@ public final class VoiceHook {
     run.dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{if(run.recognizer!=null){if(run.audio!=null)run.audio.stop();run.recognizer.stopListening();run.status.setText("正在结束识别…");v.setEnabled(false);}});
     record(run);
   }
-  private static void cancel(Run run){run.cancel=true;if(run.proof!=null){run.proof.cancel();run.proof=null;}if(run.audio!=null){run.audio.cancel();run.audio=null;}if(run.recognizer!=null){run.recognizer.cancel();run.recognizer.destroy();run.recognizer=null;}if(active==run)active=null;}
-  public static void inputStarted(Object owner,EditorInfo editor,boolean restarting){VoiceUndo.clear();Run run=active;if(run==null||run.service!=owner)return;
-    if(restarting&&sameEditor(run.editor,editor)){run.editor=editor;return;}
-    cancel(run);run.dialog.dismiss();
+  private static void cancel(Run run){
+    run.cancel=true;if(active==run)active=null;
+    if(run.proof!=null){run.proof.cancel();run.proof=null;}
+    if(run.audio!=null){run.audio.cancel();run.audio=null;}
+    if(run.recognizer!=null){run.recognizer.cancel();run.recognizer.destroy();run.recognizer=null;}
+    if(run.dialog!=null)run.dialog.dismiss();
   }
-  private static boolean sameEditor(EditorInfo before,EditorInfo now){return before!=null&&now!=null&&java.util.Objects.equals(before.packageName,now.packageName)&&before.fieldId==now.fieldId&&before.inputType==now.inputType;}
+  public static void inputStarted(Object owner,EditorInfo editor,boolean restarting){
+    VoiceUndo.clear();if(!allowsVoice(editor))VoiceWarmup.hide(owner);
+    Run run=active;if(run==null||run.service!=owner)return;
+    if(restarting&&sameEditor(run.editor,editor)){run.editor=editor;return;}
+    cancel(run);
+  }
+  private static boolean allowsVoice(EditorInfo editor){
+    if(editor==null||(editor.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0)return false;
+    int variation=editor.inputType&0xfff;
+    return variation!=0x81&&variation!=0x91&&variation!=0xe1&&variation!=0x12;
+  }
+  private static boolean sameEditor(EditorInfo before,EditorInfo now){
+    return allowsVoice(before)&&allowsVoice(now)&&java.util.Objects.equals(before.packageName,now.packageName)
+        &&before.fieldId==now.fieldId&&before.inputType==now.inputType;
+  }
+  // A callback may arrive before the IME receives the restart notification.
+  private static boolean current(Run run){
+    if(run.cancel||active!=run)return false;
+    if(sameEditor(run.editor,run.service.getCurrentInputEditorInfo()))return true;
+    cancel(run);return false;
+  }
   public static void shown(Object owner){if(owner instanceof InputMethodService)VoiceWarmup.shown((InputMethodService)owner);}
-  public static void hidden(Object owner){VoiceWarmup.hide(owner);VoiceUndo.clear();Run run=active;if(run!=null&&run.service==owner){Diagnostics.trace(run.service,"keyboard hidden; cancelling");cancel(run);run.dialog.dismiss();}}
+  public static void hidden(Object owner){VoiceWarmup.hide(owner);VoiceUndo.clear();Run run=active;if(run!=null&&run.service==owner){Diagnostics.trace(run.service,"keyboard hidden; cancelling");cancel(run);}}
   private static void commit(Run run){
-    if(run.cancel||active!=run)return;
-    if(!sameEditor(run.editor,run.service.getCurrentInputEditorInfo())){cancel(run);run.dialog.dismiss();return;}
+    if(!current(run))return;
     run.result=VoiceText.finishUtterance(run.result);
     InputConnection connection=run.service.getCurrentInputConnection();
     boolean ok=false;try{ok=connection!=null&&connection.commitText(run.result,1);}catch(RuntimeException error){android.util.Log.e("LocalVoice","Text commit failed",error);}
@@ -70,26 +94,27 @@ public final class VoiceHook {
     else{run.status.setText(run.result+"\n\n文字未填入，请点「填入文字」重试。");Button retry=run.dialog.getButton(AlertDialog.BUTTON_POSITIVE);retry.setText("填入文字");retry.setEnabled(true);retry.setOnClickListener(v->commit(run));}
   }
   private static void failure(Run run,String message){
-    if(run.cancel||run.failed)return;run.failed=true;
+    if(run.failed||!current(run))return;run.failed=true;
     if(run.audio!=null){run.audio.cancel();run.audio=null;}
     if(run.recognizer!=null){SpeechRecognizer old=run.recognizer;run.recognizer=null;old.cancel();old.destroy();}
     run.status.setText(message);Button retry=run.dialog.getButton(AlertDialog.BUTTON_POSITIVE);retry.setText("重新录音");retry.setEnabled(true);
-    retry.setOnClickListener(v->{cancel(run);run.dialog.dismiss();if(sameEditor(run.editor,run.service.getCurrentInputEditorInfo()))show(run.service,run.service.getCurrentInputEditorInfo());});
+    retry.setOnClickListener(v->{if(!current(run))return;cancel(run);show(run.service,run.service.getCurrentInputEditorInfo());});
   }
   private static void record(Run run){
+    if(!current(run))return;
     run.started=true;run.status.setText("正在载入离线语音…");
     run.recognizer=SpeechRecognizer.createSpeechRecognizer(run.service,new ComponentName(HELPER,"local.gboard.voice.OfflineRecognitionService"));
     run.recognizer.setRecognitionListener(new RecognitionListener(){
-      public void onReadyForSpeech(Bundle b){if(!run.cancel&&!run.failed){if(run.audio!=null)run.audio.accepted();run.status.setText("正在听，可混说普通话和英文。停顿后自动填入，也可点结束录音。");}}
+      private boolean listening(){return !run.failed&&run.recognizer!=null&&current(run);}
+      public void onReadyForSpeech(Bundle b){if(listening()){if(run.audio!=null)run.audio.accepted();run.status.setText("正在听，可混说普通话和英文。停顿后自动填入，也可点结束录音。");}}
       public void onBeginningOfSpeech(){}
       public void onRmsChanged(float value){}
       public void onBufferReceived(byte[] audio){}
-      public void onEndOfSpeech(){if(!run.cancel&&!run.failed)run.status.setText("正在结束识别…");}
-      public void onPartialResults(Bundle b){ArrayList<String> words=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);if(!run.cancel&&!run.failed&&words!=null&&!words.isEmpty()&&!words.get(0).isEmpty())run.status.setText(VoiceText.sentenceCase(words.get(0)));}
+      public void onEndOfSpeech(){if(listening())run.status.setText("正在结束识别…");}
+      public void onPartialResults(Bundle b){if(!listening())return;ArrayList<String> words=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);if(words!=null&&!words.isEmpty()&&!words.get(0).isEmpty())run.status.setText(VoiceText.sentenceCase(words.get(0)));}
       public void onEvent(int type,Bundle b){}
-      public void onError(int error){if(run.cancel||run.failed)return;Diagnostics.trace(run.service,"recognition error="+error);failure(run,"离线识别未完成（"+error+"），请重试");}
-      public void onResults(Bundle b){if(run.cancel||run.failed)return;ArrayList<String> words=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);String text=words==null||words.isEmpty()?"":words.get(0);
-        if(!sameEditor(run.editor,run.service.getCurrentInputEditorInfo())){Diagnostics.trace(run.service,"editor changed; cancelled");cancel(run);run.dialog.dismiss();return;}
+      public void onError(int error){if(!listening())return;Diagnostics.trace(run.service,"recognition error="+error);failure(run,"离线识别未完成（"+error+"），请重试");}
+      public void onResults(Bundle b){if(!listening())return;ArrayList<String> words=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);String text=words==null||words.isEmpty()?"":words.get(0);
         if(run.audio!=null){run.audio.cancel();run.audio=null;}run.recognizer.destroy();run.recognizer=null;
         if(!text.isEmpty()){proofread(run,text);}else{failure(run,"没有识别到语音，请靠近麦克风后重试");}
       }
@@ -108,8 +133,14 @@ public final class VoiceHook {
     run.status.setText(run.original+"\n\n正在本地校对…");Button skip=run.dialog.getButton(AlertDialog.BUTTON_POSITIVE);skip.setText("使用原文");skip.setEnabled(true);
     skip.setOnClickListener(v->{if(run.proof!=null){run.proof.cancel();run.proof=null;}run.result=run.original;commit(run);});
     run.proof=new ProofreadClient(run.service,run.original,new ProofreadClient.Callback(){
-      public void progress(String message){if(!run.cancel&&active==run)run.status.setText(run.original+"\n\n"+message);}
-      public void complete(String result){run.proof=null;if(!run.cancel&&active==run){run.result=result;commit(run);}}
+      public void progress(String message){if(current(run))run.status.setText(run.original+"\n\n"+message);}
+      public void complete(String result){
+        if(!current(run))return;
+        run.proof=null;
+        // The independently installed proofreader may still be an older version.
+        run.result=VoiceText.sameNumbers(run.original,result)?result:run.original;
+        commit(run);
+      }
     });run.proof.start();
   }
 }

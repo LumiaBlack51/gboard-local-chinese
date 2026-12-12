@@ -37,21 +37,34 @@ def rime_learning(root):
                 result[key] = (max(result.get(key, (0,0))[0], min(1000000, int(count[1]))), 0)
     return result
 
-def local_learning(root, native=None):
+def _selection_copy(path, code):
+    # A legacy .new file may still be open, or move between listing and read.
+    # Validate the whole copy before any row can affect this device's totals.
+    for _ in range(2):
+        try:
+            rows = parse_learning(path.read_bytes(), comments=False)
+            if rows and all(reading == code for _, reading in rows):
+                return rows
+        except (OSError, ValueError):
+            continue
+    return {}
+
+def local_learning(root, native=None, pending=None):
     result = dict(rime_learning(root) if native is None else native)
-    paths = set((root/'selection-learning').glob('*.tsv'))
-    # Windows rename recovery files contain only the current/previous aggregate.
-    paths.update((root/'selection-learning').glob('*.tsv.new'))
-    paths.update((root/'selection-learning').glob('*.tsv.old'))
-    for path in sorted(paths):
-        code = path.name.split('.')[0]
-        if not re.fullmatch('[a-z]{1,128}', code): continue
-        try: raw = path.read_bytes()
-        except FileNotFoundError: continue
-        for key, (count, stamp) in parse_learning(raw, comments=False).items():
-            if key[1] != code: raise ValueError('learning input does not match file')
-            previous = result.get(key, (0,0))
-            result[key] = (max(previous[0], count), max(previous[1], stamp))
+    copies = {}
+    for path in (root/'selection-learning').glob('*.tsv*'):
+        match = re.fullmatch(r'([a-z]{1,128})\.tsv(?:\.(?:new|old))?', path.name)
+        if match:
+            copies.setdefault(match[1], []).append(path)
+    for code, paths in copies.items():
+        recovered = False
+        for path in paths:
+            for key, (count, stamp) in _selection_copy(path, code).items():
+                previous = result.get(key, (0,0))
+                result[key] = (max(previous[0], count), max(previous[1], stamp))
+                recovered = True
+        if not recovered and pending is not None:
+            pending.add(code)
     return result
 
 def local_words(root, native=None):

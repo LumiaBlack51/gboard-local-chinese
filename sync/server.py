@@ -16,7 +16,9 @@ def database(path):
     db = sqlite3.connect(path, timeout=10)
     db.execute('CREATE TABLE IF NOT EXISTS devices (name TEXT PRIMARY KEY, token_hash TEXT UNIQUE NOT NULL)')
     db.execute('CREATE TABLE IF NOT EXISTS words (word TEXT, code TEXT, weight INTEGER, PRIMARY KEY(word,code))')
-    db.execute('CREATE TABLE IF NOT EXISTS learning (device TEXT, word TEXT, code TEXT, count INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY(device,word,code))')
+    db.execute('CREATE TABLE IF NOT EXISTS learning (device TEXT, word TEXT, code TEXT, count INTEGER NOT NULL, last INTEGER NOT NULL, source_last INTEGER, PRIMARY KEY(device,word,code))')
+    if 'source_last' not in {row[1] for row in db.execute('PRAGMA table_info(learning)')}:
+        db.execute('ALTER TABLE learning ADD COLUMN source_last INTEGER')
     return db
 
 def exchange(db, words, learned=None, device=None, now=None):
@@ -34,8 +36,21 @@ def exchange(db, words, learned=None, device=None, now=None):
             if len(keys | learned.keys()) > MAX_WORDS:
                 raise ValueError('learning union exceeds limit')
             ceiling = int((time.time() if now is None else now) * 1000) + 300000
-            db.executemany('INSERT INTO learning VALUES(?,?,?,?,?) ON CONFLICT(device,word,code) DO UPDATE SET count=max(count,excluded.count),last=max(last,excluded.last)',
-                           [(device, w, c, n, min(stamp, ceiling)) for (w, c), (n, stamp) in learned.items()])
+            # Compare the original device timestamps, never a moving ceiling.
+            # A larger count can follow a clock correction. At the count cap,
+            # a newer timestamp still identifies a fresh selection. For legacy
+            # rows, bind an unchanged, skewed report to its prior clipped time.
+            db.executemany('''
+                INSERT INTO learning(device,word,code,count,last,source_last) VALUES(?,?,?,?,?,?)
+                ON CONFLICT(device,word,code) DO UPDATE SET
+                    count = excluded.count,
+                    last = CASE WHEN source_last IS NULL AND count = excluded.count
+                                     AND last > 0 AND excluded.source_last > excluded.last
+                                THEN last ELSE max(last, excluded.last) END,
+                    source_last = excluded.source_last
+                WHERE excluded.count > count OR
+                      (excluded.count = count AND excluded.source_last > coalesce(source_last, last))
+            ''', ((device, w, c, n, min(stamp, ceiling), stamp) for (w, c), (n, stamp) in learned.items()))
         db.executemany('INSERT INTO words VALUES(?,?,?) ON CONFLICT(word,code) DO UPDATE SET weight=max(weight,excluded.weight)', [(w, c, n) for (w, c), n in words.items()])
         if learned is None:
             return encode(total)
