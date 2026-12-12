@@ -232,15 +232,15 @@ public final class EnhancedHook {
     if(s.composing&&!charactersFirst)addCompletions(s,choices,seen,nativeWords);
     for(int i=4+nativeLead;i<result.length;i++)if(seen.add(result[i]))choices.add(new Candidate(s,i-4,result[i]));
     if(s.composing&&!s.privateMode){
-      Context app=(Context)get(s.processor,"u");String preferred=SelectionLearning.preferred(app,s.raw);
-      List<LearningFile.Entry> learned=SelectionLearning.match(app,s.raw);
+      Context app=(Context)get(s.processor,"u");LearningStore.View learning=SelectionLearning.lookup(app,s.raw);
+      List<LearningFile.Entry> learned=learning.rows;
       if(!learned.isEmpty()){
         int added=0;
         for(int i=0;i<learned.size();i++){LearningFile.Entry e=learned.get(i);
           if(!nativeWords.contains(e.word)&&added<20&&seen.add(e.word)){choices.add(new Candidate(s,-1,e.word,e.code));added++;}}
         String[] texts=new String[choices.size()];int[] ids=new int[choices.size()];
         for(int i=0;i<choices.size();i++){texts[i]=choices.get(i).text;ids[i]=choices.get(i).index;}
-        int[] order=SharedRanking.order(texts,ids,learned,preferred);ArrayList<Candidate> sorted=new ArrayList<>();
+        int[] order=SharedRanking.order(texts,ids,learned,learning.preferred);ArrayList<Candidate> sorted=new ArrayList<>();
         for(int i:order)sorted.add(choices.get(i));choices=sorted;
       }
       int position=Math.min(1,choices.size());

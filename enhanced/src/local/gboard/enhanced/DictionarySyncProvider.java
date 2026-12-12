@@ -44,7 +44,7 @@ public final class DictionarySyncProvider extends ContentProvider {
         if(RimeBridge.ready&&!ToolbarHide.inputVisible()&&!EnhancedHook.composing()){RimeBridge.sync();allowed(allowBattery);}
         File sync=new File(getContext().getNoBackupFilesDir(),"local-rime/user/sync");
         words=readSnapshots(sync,words,0,allowBattery);allowed(allowBattery);out.write(DictionaryFile.encode(words));
-        out.write(LearningFile.encode(LearningStore.snapshotOwn(getContext()),true));
+        out.write(LearningFile.encode(LearningStore.exportOwn(getContext()),true));
       }catch(Throwable error){try{pipe[1].closeWithError("phrase export deferred");}catch(IOException ignored){}}},"PhraseExport").start();return pipe[0];
     }catch(IOException error){throw new FileNotFoundException(error.getMessage());}
   }

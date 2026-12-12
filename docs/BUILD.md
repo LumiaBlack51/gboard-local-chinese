@@ -1,3 +1,29 @@
+## 隐私输入与选词同步回归
+
+使用 JDK 17、Android SDK 36、Lua 5.4 共享库和 `requirements.txt` 中的 Python 依赖。在仓库根目录执行 `python3 -B -m unittest discover -s tests -p 'test_*.py' -v`。检查输出中的跳过项，Windows 原生电源与文件锁检查需要在 Windows 上执行。
+
+宿主测试使用合成编辑框、音频和 JNI 替身，以及临时词库和 SQLite 数据库。测试覆盖同一编辑框切换隐私标志、迟到回调、数字保护、会话关闭、损坏文件恢复、5 万条历史边界、慢写入与重试。另用以下命令检查更新器的 UTF-8 分包、取消和重试。
+
+```sh
+(
+  set -e
+  out=$(mktemp -d)
+  trap 'rm -rf "$out"' EXIT
+  javac -encoding UTF-8 -d "$out" enhanced/src/local/gboard/enhanced/DictionaryFile.java \
+    enhanced/src/local/gboard/enhanced/LearningFile.java enhanced/updater/PhraseBatches.java tests/PhraseBatchesTest.java
+  java -Xmx192m -cp "$out" local.gboard.updater.PhraseBatchesTest
+)
+```
+
+在隔离 AVD 上运行下文的启动和双向学习检查。另用 `python3 -B tests/run_learning_contention_checks.py --serial emulator-XXXX --output /tmp/ime-contention.json` 验证导出、写盘和候选查询可以并行。宿主替身和隔离 APK 都不能衡量真机触摸延迟、录音质量或模型准确率。
+
+### 升级和故障恢复
+
+- 服务端首次打开旧数据库时会给 `learning` 表增加 `source_last` 列，保存每台设备为该词音上报的最近时间。重复收到同一条记录时，沿用首次生效时间。协议和客户端报文不变。升级前可用 `sync/backup.py` 备份 SQLite。旧服务端按五列写入，回退时需同时恢复兼容的数据库。
+- 桌面同步逐份校验同一读音的正式文件、`.old` 和 `.new`，只合并完整副本。没有可用副本的读音数量记录在 `status.json` 的 `pending_learning_codes`。写入失败时保留内存计数，后续成功选词时重试。
+- Android 先在内存更新排序，再由单个后台线程按读音合并写入。最多积压 512 个不同读音。写入失败立即重试一次，仍失败则保留待写版本，在后续选词或导出时再试。后台同步在导出计数前等待写入完成。若系统在写入完成前终止进程，尚未保存的增量可能丢失。
+- 加载失败时仍使用正常来源。无法确认本机历史基数时，暂停增加相应计数，避免用空历史覆盖已有次数。后台导出或再次预载时会重试。持续输入时，失败来源最多每分钟触发一次后台重读。
+
 ## 生僻字与分段选词回归
 
 在独立 AVD 安装键盘与 `tests/build_sync_checks.py` 构建的同签名 `splitpinyincheck` 检查包。在旧键盘的空白测试数据上运行 `adb -s SERIAL shell am instrument -w -e mode baseline local.gboard.splitpinyincheck/.SplitPinyinInstrumentation`，随后覆盖安装新键盘，保留应用数据。将同一命令的模式依次改为 `verify`、`restart`、`selected`、`audit`，每次均应返回 `passed=true`。检查使用合成编辑框，验证旧数据升级、深页选字、分段造词、隐私输入和进程重启后的候选排序。`audit` 按安装包两张字表中的每个读音枚举全部原生候选，报告不可达的字音数。

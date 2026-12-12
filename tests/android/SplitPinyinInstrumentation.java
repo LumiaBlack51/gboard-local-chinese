@@ -174,6 +174,9 @@ public final class SplitPinyinInstrumentation extends Instrumentation {
           begin(true);type("xiaojing");require(rank(candidates(),"小鲸")==0,"private suggestions leaked");
         }
       }
+      // A following mode starts a new process. Older comparison builds wrote synchronously.
+      try{Class.forName("local.gboard.enhanced.LearningStore").getMethod("flush",Context.class).invoke(null,context);}
+      catch(NoSuchMethodException oldBuild){}
       report.putBoolean("passed",true);finish(-1,report);
     }catch(Throwable e){report.putString("error",android.util.Log.getStackTraceString(e));finish(0,report);}
   }

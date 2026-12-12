@@ -75,7 +75,13 @@ public final class PhoneCandidateInstrumentation extends Instrumentation {
           }
           checked++;
         }
-      }finally{publish.invoke(null,saved);android.content.SharedPreferences.Editor restore=choices.edit().clear();for(Map.Entry<String,?> row:savedChoices.entrySet())restore.putString(row.getKey(),(String)row.getValue());restore.commit();target.deleteSharedPreferences(scope+"shared-word-choices");remove(isolated);}
+      }finally{
+        publish.invoke(null,saved);android.content.SharedPreferences.Editor restore=choices.edit().clear();
+        for(Map.Entry<String,?> row:savedChoices.entrySet())restore.putString(row.getKey(),(String)row.getValue());
+        restore.commit();target.deleteSharedPreferences(scope+"shared-word-choices");
+        Class.forName("local.gboard.enhanced.LearningStore").getMethod("reload",Context.class).invoke(null,context);
+        remove(isolated);
+      }
       Class<?> bridge=Class.forName("local.gboard.enhanced.RimeBridge");
       bridge.getMethod("prepare",Context.class).invoke(null,target);
       Field ready=bridge.getDeclaredField("ready");ready.setAccessible(true);

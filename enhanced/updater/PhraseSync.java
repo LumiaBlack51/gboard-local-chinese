@@ -9,6 +9,8 @@ import java.net.*;
 import java.security.*;
 import java.security.cert.*;
 import javax.net.ssl.*;
+import local.gboard.enhanced.DictionaryFile;
+import local.gboard.enhanced.LearningFile;
 import org.json.*;
 
 /** System scheduled hourly; optional charging restriction, no resident service. */
@@ -76,12 +78,21 @@ public final class PhraseSync extends JobService {
     connection.setRequestProperty("Authorization","Bearer "+config.getString("token"));connection.setRequestProperty("X-Phrase-Protocol","1");connection.setRequestProperty("Content-Type","text/tab-separated-values; charset=utf-8");
     guard();try(OutputStream out=connection.getOutputStream()){for(int pos=0;pos<upload.length;pos+=8192){guard();out.write(upload,pos,Math.min(8192,upload.length-pos));}}
     guard();if(connection.getResponseCode()!=200)throw new IOException("exchange failed");byte[] download;try(InputStream in=connection.getInputStream()){download=read(in);}guard();
-    stage="validate";java.util.List<local.gboard.enhanced.DictionaryFile.Entry> words=local.gboard.enhanced.DictionaryFile.readStored(new ByteArrayInputStream(download));
+    stage="validate";java.util.List<DictionaryFile.Entry> words=DictionaryFile.readStored(new ByteArrayInputStream(download));
     boolean learningSupported="1".equals(connection.getHeaderField("X-Phrase-Learning"));
-    java.util.List<local.gboard.enhanced.LearningFile.Entry> learned=local.gboard.enhanced.LearningFile.read(new ByteArrayInputStream(download),true);
-    stage="merge_words";for(int from=0;from<words.size();from+=500){guard();Bundle batch=options();batch.putByteArray("words",local.gboard.enhanced.DictionaryFile.encode(words.subList(from,Math.min(words.size(),from+500))));Bundle result=getContentResolver().call(PROVIDER,"merge",null,batch);if(result==null||!result.getBoolean("ok"))throw new IOException("merge deferred");}
-    stage="merge_learning";if(learningSupported)for(int from=0;from<learned.size();from+=500){guard();Bundle batch=options();batch.putByteArray("learning",local.gboard.enhanced.LearningFile.encode(learned.subList(from,Math.min(learned.size(),from+500)),false));Bundle result=getContentResolver().call(PROVIDER,"merge_learning",null,batch);if(result==null||!result.getBoolean("ok"))throw new IOException("learning merge deferred");}
+    java.util.List<LearningFile.Entry> learned=LearningFile.read(new ByteArrayInputStream(download),true);
+    stage="merge_words";
+    PhraseBatches.send(words,DictionaryFile::encode,bytes->mergeBatch("merge","words",bytes));
+    stage="merge_learning";
+    if(learningSupported)PhraseBatches.send(learned,rows->LearningFile.encode(rows,false),bytes->mergeBatch("merge_learning","learning",bytes));
+    guard();
     prefs(this).edit().putBoolean("learning_synced",learningSupported).putInt("learned_words",learningSupported?learned.size():0).commit();
+  }
+  private void mergeBatch(String method,String key,byte[] bytes)throws IOException {
+    guard();
+    Bundle batch=options();batch.putByteArray(key,bytes);
+    Bundle result=getContentResolver().call(PROVIDER,method,null,batch);
+    if(result==null||!result.getBoolean("ok"))throw new IOException(method+" deferred");
   }
   private Bundle options(){Bundle b=new Bundle();b.putBoolean("allow_battery",allowBattery());return b;}
   private byte[] read(InputStream in)throws IOException {if(in==null)throw new IOException("no phrase stream");ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buffer=new byte[8192];int n;while((n=in.read(buffer))!=-1){guard();if(out.size()+n>16*1024*1024)throw new IOException("too large");out.write(buffer,0,n);}return out.toByteArray();}

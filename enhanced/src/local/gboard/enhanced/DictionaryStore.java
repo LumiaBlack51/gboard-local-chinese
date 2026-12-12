@@ -39,7 +39,7 @@ public final class DictionaryStore {
       if(!found){unchanged=false;break;}
     }
     // An hourly full download is usually unchanged. Do not rewrite the entire
-    // dictionary and rebuild its index for every identical 500-row batch.
+    // dictionary and rebuild its index for every identical batch.
     if(unchanged)return;
     List<DictionaryFile.Entry> merged=DictionaryFile.merge(entries,words);
     AtomicFile target=file(context);FileOutputStream stream=null;

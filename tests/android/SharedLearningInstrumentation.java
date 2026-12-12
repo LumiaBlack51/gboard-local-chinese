@@ -36,13 +36,15 @@ public final class SharedLearningInstrumentation extends Instrumentation {
       if(mode.equals("send")||mode.equals("self")){LearningStore.reload(c);remove(c.getNoBackupFilesDir());c.getNoBackupFilesDir().mkdirs();}
       if(mode.equals("send")){
         for(int i=0;i<3;i++)SelectionLearning.record(c,"zhi","值");
-        List<LearningFile.Entry> own=LearningStore.snapshotOwn(c);check(count(own,"值")==3,"local events were not counted exactly");
+        List<LearningFile.Entry> own=LearningStore.exportOwn(c);check(count(own,"值")==3,"local events were not counted exactly");
         result.putString("outgoing_base64",Base64.encodeToString(packet(own),Base64.NO_WRAP));
       }else if(mode.equals("receive")){
         byte[] incoming=Base64.decode(args.getString("learning"),Base64.DEFAULT);
         LearningStore.mergeShared(c,LearningFile.read(new ByteArrayInputStream(incoming),true));
         check(first(c).equals(args.getString("expected")),"remote learning did not change native ranking");
-        List<LearningFile.Entry> own=LearningStore.snapshotOwn(c);check(count(own,"值")==3&&count(own,"知")==0,"downloaded totals leaked into local export");
+        List<LearningFile.Entry> own=LearningStore.snapshotOwn(c);
+        check(count(own,"值")==3,"local count did not survive restart");
+        check(count(own,"知")==0,"downloaded totals leaked into local export");
         LearningStore.reload(c);check(first(c).equals(args.getString("expected")),"shared ranking did not survive store reload");
         result.putString("outgoing_base64",Base64.encodeToString(packet(LearningStore.snapshotOwn(c)),Base64.NO_WRAP));
         result.putBoolean("native_identity_preserved",true);result.putBoolean("no_feedback",true);result.putBoolean("persisted_shared_ranking",true);
