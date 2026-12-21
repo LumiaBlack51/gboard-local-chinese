@@ -1,0 +1,89 @@
+{
+  "qwen-demand-0-cold": {
+    "before_w": 4.61512,
+    "after_w": 6.19674,
+    "package_w": 16.51929,
+    "cores_w": 9.95753,
+    "dram_w": 0.34944,
+    "seconds": 8.02978,
+    "package_j": 132.64624,
+    "extra_j": 89.23783,
+    "extra_j_per_launch": 29.74594,
+    "battery_pct_100_launches": 1.28065
+  },
+  "qwen-w8-1-cold": {
+    "before_w": 6.19657,
+    "after_w": 5.97358,
+    "package_w": 13.62344,
+    "cores_w": 8.88092,
+    "dram_w": 0.29325,
+    "seconds": 7.06429,
+    "package_j": 96.23997,
+    "extra_j": 53.25322,
+    "extra_j_per_launch": 17.75107,
+    "battery_pct_100_launches": 0.76424
+  },
+  "qwen-w8-2-cold": {
+    "before_w": 5.97409,
+    "after_w": 3.81577,
+    "package_w": 14.43535,
+    "cores_w": 9.42004,
+    "dram_w": 0.30255,
+    "seconds": 6.52792,
+    "package_j": 94.23286,
+    "extra_j": 62.27914,
+    "extra_j_per_launch": 20.75971,
+    "battery_pct_100_launches": 0.89377
+  },
+  "qwen-demand-3-cold": {
+    "before_w": 3.81574,
+    "after_w": 3.53884,
+    "package_w": 15.05165,
+    "cores_w": 9.58389,
+    "dram_w": 0.33557,
+    "seconds": 7.61064,
+    "package_j": 114.55266,
+    "extra_j": 86.56612,
+    "extra_j_per_launch": 28.85537,
+    "battery_pct_100_launches": 1.24231
+  },
+  "qwen-w8": {
+    "before_w": 3.53873,
+    "after_w": 4.46642,
+    "package_w": 13.76425,
+    "cores_w": 2.49867,
+    "dram_w": 0.5701,
+    "seconds": 17.55366,
+    "package_j": 241.61286,
+    "extra_j": 171.35305,
+    "extra_wh_per_10min": 0.18571,
+    "battery_pct_10min": 0.28783,
+    "rtf": 0.1141
+  },
+  "qwen-demand": {
+    "before_w": 4.46637,
+    "after_w": 4.0991,
+    "package_w": 15.1329,
+    "cores_w": 2.70555,
+    "dram_w": 0.69104,
+    "seconds": 21.83946,
+    "package_j": 330.49444,
+    "extra_j": 236.96184,
+    "extra_wh_per_10min": 0.25681,
+    "battery_pct_10min": 0.39804,
+    "rtf": 0.1419
+  },
+  "genai-06": {
+    "before_w": 4.09913,
+    "after_w": 4.00817,
+    "package_w": 18.42757,
+    "cores_w": 7.14155,
+    "dram_w": 0.50935,
+    "seconds": 20.79761,
+    "package_j": 383.24941,
+    "extra_j": 298.94324,
+    "extra_wh_per_10min": 0.32399,
+    "battery_pct_10min": 0.50215,
+    "rtf": 0.1352
+  }
+}

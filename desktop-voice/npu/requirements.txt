@@ -1,0 +1,17 @@
+# Optional Linux x86-64 OpenVINO runtime, CPython 3.11 through 3.13.
+numpy==2.2.6 \
+    --hash=sha256:ba10f8411898fc418a521833e014a77d3ca01c15b0c6cdcce6a0d2897e6dbbdf \
+    --hash=sha256:fd83c01228a688733f1ded5201c678f0c53ecc1006ffbc404db9f7a899ac6249 \
+    --hash=sha256:1bc23a79bfabc5d056d106f9befb8d50c31ced2fbc70eedb8155aec74a45798f
+openvino==2026.5.1 \
+    --hash=sha256:edbdf0c106b3bd6c303efb890994cb3c9e5d603c0b694aa4b5e18f7205ac99e6 \
+    --hash=sha256:e5861b1d6cc8ad199fe47700a5fe30b181d33363c8ad01663ee76f414b558d00 \
+    --hash=sha256:8a237a208e312063189f97240c7f706382c6e5044ea5d30a0fc1c0ffe7df2d06
+openvino-genai==2026.5.1.0 \
+    --hash=sha256:1f8ed1d16a2b9b709ba038e7d0bc4af079d0b5e4159fb8051c6b53677d2e80d1 \
+    --hash=sha256:4d1e409ffbc0bf5013011ae21cec1c709c64827739160f13e20bb9d40d3ea164 \
+    --hash=sha256:77765cfd4710f6e2658d64dec2b3b09a82ac18b8ff4032a332fbc3b700c9dd77
+openvino-tokenizers==2026.5.1.0 \
+    --hash=sha256:dfd4801accf119134a7edc6706b7f35e62784efabcebc1a98a7577eaba5288d7
+openvino-telemetry==2026.5.1 \
+    --hash=sha256:84f5bebf40a70fd442c78fdd7b2c62087cee05594610c538c85917819a6a65cf

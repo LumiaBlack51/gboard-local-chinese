@@ -1,0 +1,114 @@
+{
+  "fixture": "mixed.wav",
+  "clip_ms": 5100,
+  "trials": [
+    {
+      "variant": "legacy",
+      "cpu_ms": 16176,
+      "first_partial_ms": 1523,
+      "release_ms": 359,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 1
+    },
+    {
+      "variant": "cpu",
+      "cpu_ms": 3337,
+      "first_partial_ms": 1517,
+      "release_ms": 310,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 1
+    },
+    {
+      "variant": "npu",
+      "cpu_ms": 2814,
+      "first_partial_ms": 1175,
+      "release_ms": 412,
+      "whisper": "ok",
+      "encoder": "npu",
+      "iteration": 1
+    },
+    {
+      "variant": "cpu",
+      "cpu_ms": 3158,
+      "first_partial_ms": 1219,
+      "release_ms": 355,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 2
+    },
+    {
+      "variant": "npu",
+      "cpu_ms": 2697,
+      "first_partial_ms": 1183,
+      "release_ms": 329,
+      "whisper": "ok",
+      "encoder": "npu",
+      "iteration": 2
+    },
+    {
+      "variant": "legacy",
+      "cpu_ms": 16229,
+      "first_partial_ms": 1490,
+      "release_ms": 355,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 2
+    },
+    {
+      "variant": "npu",
+      "cpu_ms": 2522,
+      "first_partial_ms": 1204,
+      "release_ms": 338,
+      "whisper": "ok",
+      "encoder": "npu",
+      "iteration": 3
+    },
+    {
+      "variant": "legacy",
+      "cpu_ms": 16054,
+      "first_partial_ms": 1555,
+      "release_ms": 230,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 3
+    },
+    {
+      "variant": "cpu",
+      "cpu_ms": 3064,
+      "first_partial_ms": 1197,
+      "release_ms": 302,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 3
+    },
+    {
+      "variant": "legacy",
+      "cpu_ms": 15909,
+      "first_partial_ms": 1477,
+      "release_ms": 313,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 4
+    },
+    {
+      "variant": "cpu",
+      "cpu_ms": 3085,
+      "first_partial_ms": 1257,
+      "release_ms": 330,
+      "whisper": "ok",
+      "encoder": "cpu",
+      "iteration": 4
+    },
+    {
+      "variant": "npu",
+      "cpu_ms": 2438,
+      "first_partial_ms": 1187,
+      "release_ms": 307,
+      "whisper": "ok",
+      "encoder": "npu",
+      "iteration": 4
+    }
+  ]
+}

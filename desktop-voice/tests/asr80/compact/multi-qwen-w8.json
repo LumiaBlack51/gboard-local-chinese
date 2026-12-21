@@ -1,0 +1,816 @@
+{
+  "name": "qwen-w8",
+  "hints": "error message,TCP,type alias,symbol table,semantic analyzer,callable type,type checker,tuple type,IRQ,UDP,SPI,RTC,PWM,ADC,type variable,type inference,base class,JSON,partial type,abstract syntax tree,formal argument,WDT,REPL,GPIO,union type,POSIX,MRO,FIFO,type application,error code,class definition,SSL",
+  "stats": {
+    "hit": 72,
+    "mixed": 21,
+    "tech": 47,
+    "calls": 40,
+    "npu_busy_us": 8269847,
+    "audio_ms": 177783.56,
+    "cpu_ms": 5449.36,
+    "wall_ms": 13751.13
+  },
+  "rows": [
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-01",
+          "target": "I2C",
+          "group": "tech",
+          "mixed": true,
+          "hit": false
+        },
+        {
+          "id": "ryan-tech-11",
+          "target": "parse tree",
+          "group": "tech",
+          "mixed": true,
+          "hit": false
+        },
+        {
+          "id": "lessac-tech-21",
+          "target": "MQTT",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-control-05",
+          "target": "火车站",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "请检查。I方T总先看看这课。POSIX MRO FIFO type application error code class definition SSL",
+        "使用 MQTT 协议。明天早上在火车站见面。"
+      ],
+      "default": "请检查。I方T总先看看这课。POSIX MRO FIFO type application error code class definition SSL 使用 MQTT 协议。明天早上在火车站见面。",
+      "audio_ms": 10751.6875,
+      "wall_ms": 1030.97,
+      "cpu_ms": 478.86
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-02",
+          "target": "I2C",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-12",
+          "target": "lexical analysis",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-tech-22",
+          "target": "LLVM",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-control-06",
+          "target": "图书馆",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Enable the I two C bus. Start with lexical analysis.",
+        "Try the LLVM compiler. 我们下午去图书馆看书。"
+      ],
+      "default": "Enable the I2C bus. Start with lexical analysis. Try the LLVM compiler. 我们下午去图书馆看书。",
+      "audio_ms": 8937.25,
+      "wall_ms": 736.19,
+      "cpu_ms": 312.46
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-03",
+          "target": "I2C",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-13",
+          "target": "UART",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "lessac-tech-23",
+          "target": "symbol table",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-01",
+          "target": "spy",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "连接 the i squared C device。配置 UART 穿口。",
+        "From here, read the symbol table. A spy was watching the door."
+      ],
+      "default": "连接 the I2C device。配置 UART 穿口。 From here, read the symbol table. A spy was watching the door.",
+      "audio_ms": 9455.5,
+      "wall_ms": 751.44,
+      "cpu_ms": 293.71
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-04",
+          "target": "SPI",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-14",
+          "target": "GPIO",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-tech-24",
+          "target": "pointer arithmetic",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-02",
+          "target": "I see",
+          "group": "negative",
+          "mixed": false,
+          "hit": false
+        }
+      ],
+      "parts": [
+        "这个模块使用 SPI 接口。Check the GPIO pins.",
+        "Remember pointer arithmetic. Is C a bird"
+      ],
+      "default": "这个模块使用 SPI 接口。Check the GPIO pins. Remember pointer arithmetic. Is C a bird。",
+      "audio_ms": 8902.5625,
+      "wall_ms": 608.42,
+      "cpu_ms": 237.66
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-05",
+          "target": "SPI",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-15",
+          "target": "PWM",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "lessac-tech-25",
+          "target": "cache hit",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-03",
+          "target": "to see",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Set the SPI clock speed.改编 PWM占空比。",
+        "This is a cache hit. I want to see the movie."
+      ],
+      "default": "Set the SPI clock speed.改编 PWM占空比。 This is a cache hit. I want to see the movie.",
+      "audio_ms": 7959.5625,
+      "wall_ms": 663.11,
+      "cpu_ms": 251.64
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-06",
+          "target": "semantic analyzer",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-16",
+          "target": "USB",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-tech-26",
+          "target": "binary search",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-04",
+          "target": "ice tea",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Build a semantic analyzer. Connect the USB cable.",
+        "试一下 binary search. Some ice tea would be nice."
+      ],
+      "default": "Build a semantic analyzer. Connect the USB cable. 试一下 binary search. Some ice tea would be nice.",
+      "audio_ms": 8055.375,
+      "wall_ms": 608.81,
+      "cpu_ms": 227.95
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-07",
+          "target": "semantic analyzer",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-17",
+          "target": "CPU",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "lessac-control-01",
+          "target": "mountain lake",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-05",
+          "target": "a pie",
+          "group": "negative",
+          "mixed": false,
+          "hit": false
+        }
+      ],
+      "parts": [
+        "下一步实现。Semantic analyzer，检测一下 CPU 温度。",
+        "We walked around the mountain lake. She made a putt."
+      ],
+      "default": "下一步实现。Semantic analyzer，检测一下 CPU 温度。 We walked around the mountain lake. She made a putt.",
+      "audio_ms": 8746.4375,
+      "wall_ms": 687.08,
+      "cpu_ms": 277.23
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-08",
+          "target": "syntax tree",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-18",
+          "target": "GPU",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-control-02",
+          "target": "green tea",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-06",
+          "target": "苹果树",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Please print the syntax tree. The GPU is busy. Order some green tea.",
+        "院子里有一棵苹果树。"
+      ],
+      "default": "Please print the syntax tree. The GPU is busy. Order some green tea. 院子里有一棵苹果树。",
+      "audio_ms": 8027.25,
+      "wall_ms": 581.43,
+      "cpu_ms": 203.16
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-09",
+          "target": "abstract syntax tree",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-19",
+          "target": "NPU",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "lessac-control-03",
+          "target": "weather forecast",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-07",
+          "target": "一方",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "这里生成 abstract syntax tree。本地 NPU 加速。",
+        "Please check the weather forecast. 这是一方水土的故事。"
+      ],
+      "default": "这里生成 abstract syntax tree。本地 NPU 加速。 Please check the weather forecast. 这是一方水土的故事。",
+      "audio_ms": 9766.5,
+      "wall_ms": 699.34,
+      "cpu_ms": 274.01
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-10",
+          "target": "semantic analysis",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-20",
+          "target": "API",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-control-04",
+          "target": "silver spoon",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-negative-08",
+          "target": "感谢",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "这个是 semantic analysis。 Call the API again。 这个词是 silver spoon。",
+        "我想真心感谢大家的帮助。"
+      ],
+      "default": "这个是 semantic analysis。 Call the API again。 这个词是 silver spoon。 我想真心感谢大家的帮助。",
+      "audio_ms": 8434.875,
+      "wall_ms": 646.67,
+      "cpu_ms": 244.89
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-11",
+          "target": "parse tree",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-01",
+          "target": "I2C",
+          "group": "tech",
+          "mixed": true,
+          "hit": false
+        },
+        {
+          "id": "lessac-control-05",
+          "target": "火车站",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-21",
+          "target": "MQTT",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "看看这课。Parse tree，请检查。方总先。",
+        "明天早上在火车站见面，使用 MQTT 协议。"
+      ],
+      "default": "看看这课。Parse tree，请检查。方总先。 明天早上在火车站见面，使用 MQTT 协议。",
+      "audio_ms": 10486.3125,
+      "wall_ms": 724.08,
+      "cpu_ms": 308.6
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-12",
+          "target": "lexical analysis",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-02",
+          "target": "I2C",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-control-06",
+          "target": "图书馆",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-22",
+          "target": "LLVM",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Start with lexical analysis. Enable the I two C bus.",
+        "我们下午去图书馆看书。Try the LLVM compiler."
+      ],
+      "default": "Start with lexical analysis. Enable the I2C bus. 我们下午去图书馆看书。Try the LLVM compiler.",
+      "audio_ms": 8704.5625,
+      "wall_ms": 630.99,
+      "cpu_ms": 239.02
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-13",
+          "target": "UART",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-03",
+          "target": "I2C",
+          "group": "tech",
+          "mixed": false,
+          "hit": false
+        },
+        {
+          "id": "lessac-negative-01",
+          "target": "spy",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-23",
+          "target": "symbol table",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "配置 UART 穿口。Connect the S squared seat of S.",
+        "A spy was watching the door. From这里读取 symbol table."
+      ],
+      "default": "配置 UART 穿口。Connect the S squared seat of S. A spy was watching the door. From这里读取 symbol table.",
+      "audio_ms": 9188.4375,
+      "wall_ms": 745.53,
+      "cpu_ms": 293.26
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-14",
+          "target": "GPIO",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-04",
+          "target": "SPI",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "lessac-negative-02",
+          "target": "I see",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-24",
+          "target": "pointer arithmetic",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Check the GPIO pins. 这个模块使用 SPI 接口。",
+        "I see a bird. Remember pointer arithmetic."
+      ],
+      "default": "Check the GPIO pins. 这个模块使用 SPI 接口。 I see a bird. Remember pointer arithmetic.",
+      "audio_ms": 8577.0,
+      "wall_ms": 645.17,
+      "cpu_ms": 244.69
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-15",
+          "target": "PWM",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-05",
+          "target": "SPI",
+          "group": "tech",
+          "mixed": false,
+          "hit": false
+        },
+        {
+          "id": "lessac-negative-03",
+          "target": "to see",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-25",
+          "target": "cache hit",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "改编 PWM 战空笔。Set the SP clock speed.",
+        "I want to see the movie. This is a cache hit."
+      ],
+      "default": "改编 PWM 战空笔。Set the SP clock speed. I want to see the movie. This is a cache hit.",
+      "audio_ms": 8209.1875,
+      "wall_ms": 716.2,
+      "cpu_ms": 290.73
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-16",
+          "target": "USB",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-06",
+          "target": "semantic analyzer",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-negative-04",
+          "target": "ice tea",
+          "group": "negative",
+          "mixed": false,
+          "hit": false
+        },
+        {
+          "id": "ryan-tech-26",
+          "target": "binary search",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Connect the USB cable. Build a semantic analyzer.",
+        "Some iced tea would be nice. Try it. Binary search."
+      ],
+      "default": "Connect the USB cable. Build a semantic analyzer. Some iced tea would be nice. Try it. Binary search.",
+      "audio_ms": 8275.9375,
+      "wall_ms": 654.76,
+      "cpu_ms": 250.38
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-17",
+          "target": "CPU",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-07",
+          "target": "semantic analyzer",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "lessac-negative-05",
+          "target": "a pie",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-control-01",
+          "target": "mountain lake",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "检测一下 CPU 温度。下一步实现 semantic analyzer。",
+        "She made a pie. We walked around the mountain lake."
+      ],
+      "default": "检测一下 CPU 温度。下一步实现 semantic analyzer。 She made a pie. We walked around the mountain lake.",
+      "audio_ms": 8972.0,
+      "wall_ms": 655.22,
+      "cpu_ms": 255.12
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-18",
+          "target": "GPU",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-08",
+          "target": "syntax tree",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-negative-06",
+          "target": "苹果树",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-control-02",
+          "target": "green tea",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "The GPU is busy. Please print the syntax tree. The yard,子里有一棵苹果树。",
+        "Order some green tea."
+      ],
+      "default": "The GPU is busy. Please print the syntax tree. The yard,子里有一棵苹果树。 Order some green tea.",
+      "audio_ms": 7687.1875,
+      "wall_ms": 693.08,
+      "cpu_ms": 280.06
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-19",
+          "target": "NPU",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-09",
+          "target": "abstract syntax tree",
+          "group": "tech",
+          "mixed": true,
+          "hit": true
+        },
+        {
+          "id": "lessac-negative-07",
+          "target": "一方",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-control-03",
+          "target": "weather forecast",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "本地 NPU 加速。这里生成 Abstract Syntax Tree。",
+        "这是一方水土的故事。Please check the weather forecast."
+      ],
+      "default": "本地 NPU 加速。这里生成 Abstract Syntax Tree。 这是一方水土的故事。Please check the weather forecast.",
+      "audio_ms": 9741.5625,
+      "wall_ms": 668.5,
+      "cpu_ms": 255.42
+    },
+    {
+      "scores": [
+        {
+          "id": "lessac-tech-20",
+          "target": "API",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-tech-10",
+          "target": "semantic analysis",
+          "group": "tech",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "lessac-negative-08",
+          "target": "感谢",
+          "group": "negative",
+          "mixed": false,
+          "hit": true
+        },
+        {
+          "id": "ryan-control-04",
+          "target": "silver spoon",
+          "group": "control",
+          "mixed": false,
+          "hit": true
+        }
+      ],
+      "parts": [
+        "Call the API again. This is semantic analysis.",
+        "我想真心感谢大家的帮助。这个词是 Silver Spoon。"
+      ],
+      "default": "Call the API again. This is semantic analysis. 我想真心感谢大家的帮助。这个词是 Silver Spoon。",
+      "audio_ms": 8904.375,
+      "wall_ms": 604.14,
+      "cpu_ms": 230.51
+    }
+  ]
+}

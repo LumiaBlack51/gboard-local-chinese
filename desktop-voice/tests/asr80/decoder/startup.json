@@ -1,0 +1,62 @@
+{
+  "qwen-npu": [
+    {
+      "load_ms": 2212.8,
+      "load_cpu_ms": 2265.3,
+      "first_decode_ms": 738.287,
+      "first_decode_cpu_ms": 309.552
+    },
+    {
+      "load_ms": 2276.3,
+      "load_cpu_ms": 2319.8,
+      "first_decode_ms": 690.693,
+      "first_decode_cpu_ms": 298.968
+    },
+    {
+      "load_ms": 2284.6,
+      "load_cpu_ms": 2331.7,
+      "first_decode_ms": 730.326,
+      "first_decode_cpu_ms": 331.759
+    }
+  ],
+  "qwen-hybrid": [
+    {
+      "load_ms": 2025.3,
+      "load_cpu_ms": 2079.8,
+      "first_decode_ms": 1239.475,
+      "first_decode_cpu_ms": 1214.306
+    },
+    {
+      "load_ms": 2070.8,
+      "load_cpu_ms": 2128.7,
+      "first_decode_ms": 1258.463,
+      "first_decode_cpu_ms": 1229.473
+    },
+    {
+      "load_ms": 2165.0,
+      "load_cpu_ms": 2220.1,
+      "first_decode_ms": 1314.479,
+      "first_decode_cpu_ms": 1286.492
+    }
+  ],
+  "zipformer": [
+    {
+      "load_ms": 451.1,
+      "load_cpu_ms": 448.2,
+      "first_decode_ms": 365.463,
+      "first_decode_cpu_ms": 145.441
+    },
+    {
+      "load_ms": 458.3,
+      "load_cpu_ms": 454.7,
+      "first_decode_ms": 321.384,
+      "first_decode_cpu_ms": 152.713
+    },
+    {
+      "load_ms": 470.3,
+      "load_cpu_ms": 468.7,
+      "first_decode_ms": 324.309,
+      "first_decode_cpu_ms": 155.546
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+umask 077
+base="${GBOARD_VOICE_HOME:-$HOME/.local/share/gboard-local-voice}"
+if [ ! -x "$base/venv/bin/python" ]; then
+    printf 'error\t请先安装本地语音运行环境\n'
+    exit 1
+fi
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+unset PYTHONPATH PYTHONHOME
+cd "$(dirname "$(readlink -f "$0")")/.."
+if [ -z "${GBOARD_VOICE_BACKEND:-}" ] && [ -r "$base/backend" ]; then
+    case "$(cat "$base/backend")" in
+        qwen) export GBOARD_VOICE_BACKEND=qwen ;;
+        npu) export GBOARD_VOICE_BACKEND=npu ;;
+    esac
+fi
+if [ -z "${GBOARD_VOICE_ENCODER:-}" ] && [ -r "$base/encoder" ] && grep -qx npu "$base/encoder"; then
+    export GBOARD_VOICE_ENCODER=npu
+fi
+if [ "${GBOARD_VOICE_ENCODER:-}" = npu ] || [ "${GBOARD_VOICE_BACKEND:-}" = qwen ]; then
+    export OPENVINO_TELEMETRY_OPTOUT=1 TOKENIZERS_PARALLELISM=false
+    if [ -d "$base/intel-npu-1.39.1" ]; then
+        export LD_LIBRARY_PATH="$base/intel-npu-1.39.1${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    fi
+fi
+exec "$base/venv/bin/python" -s -B -m worker.session "$@"

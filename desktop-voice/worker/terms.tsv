@@ -1,0 +1,34 @@
+# Canonical form, compact keyboard code, optional spoken variants separated by |.
+# An uncertain alias is proposed only. Exact spelling/case normalization is automatic.
+雾凇拼音	wusongpinyin	雾松拼音|雾淞拼音
+OpenVINO	openvino	open we know|open vino|欧喷维诺
+GitHub	github	get hub|git hub
+GitLab	gitlab	git lab
+PyTorch	pytorch	派 torch|pie torch|py torch
+Fcitx	fcitx	f c i t x
+Rime	rime
+Gboard	gboard	g board
+OpenAI	openai	open ai
+ChatGPT	chatgpt	chat g p t
+Codex	codex
+TypeScript	typescript	type script
+JavaScript	javascript	java script
+Python	python
+Linux	linux
+Ubuntu	ubuntu
+Android	android
+SQLite	sqlite
+PostgreSQL	postgresql
+TensorFlow	tensorflow	tensor flow
+Hugging Face	huggingface
+VS Code	vscode	v s code
+ONNX	onnx	o n n x
+NPU	npu	n p u
+GPU	gpu	g p u
+CPU	cpu	c p u
+API	api	a p i
+SDK	sdk	s d k
+USB	usb	u s b
+PDF	pdf	p d f
+AI	ai	a i
+USB接口	usbjiekou

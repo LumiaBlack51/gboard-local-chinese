@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+umask 077
+base="${GBOARD_VOICE_HOME:-$HOME/.local/share/gboard-local-voice}"
+cd "$(dirname "$(readlink -f "$0")")/.."
+unset PYTHONPATH PYTHONHOME
+if [ "${1:-}" = "--zipformer" ]; then
+    shift
+    exec "$base/venv/bin/python" -sB -m zipformer.encoder "$@"
+fi
+exec "$base/venv/bin/python" -sB -m npu "$@"

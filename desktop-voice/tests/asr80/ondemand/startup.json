@@ -1,0 +1,78 @@
+{
+  "qwen-npu": {
+    "qwen-npu-0-cold0": {
+      "load_ms": 2096.8,
+      "load_cpu_ms": 2145.9,
+      "first_ms": 722.79,
+      "first_cpu_ms": 294.541
+    },
+    "qwen-npu-0-cold1": {
+      "load_ms": 2141.4,
+      "load_cpu_ms": 2191.6,
+      "first_ms": 677.14,
+      "first_cpu_ms": 292.044
+    },
+    "qwen-npu-0-cold2": {
+      "load_ms": 2127.1,
+      "load_cpu_ms": 2181.9,
+      "first_ms": 682.643,
+      "first_cpu_ms": 295.443
+    },
+    "qwen-npu-3-cold0": {
+      "load_ms": 2133.9,
+      "load_cpu_ms": 2161.3,
+      "first_ms": 733.532,
+      "first_cpu_ms": 302.186
+    },
+    "qwen-npu-3-cold1": {
+      "load_ms": 2186.3,
+      "load_cpu_ms": 2234.1,
+      "first_ms": 677.365,
+      "first_cpu_ms": 295.508
+    },
+    "qwen-npu-3-cold2": {
+      "load_ms": 2149.1,
+      "load_cpu_ms": 2198.3,
+      "first_ms": 692.993,
+      "first_cpu_ms": 306.911
+    }
+  },
+  "qwen-demand": {
+    "qwen-demand-1-cold0": {
+      "load_ms": 1519.2,
+      "load_cpu_ms": 1516.7,
+      "first_ms": 761.326,
+      "first_cpu_ms": 333.751
+    },
+    "qwen-demand-1-cold1": {
+      "load_ms": 1530.8,
+      "load_cpu_ms": 1526.4,
+      "first_ms": 713.668,
+      "first_cpu_ms": 322.389
+    },
+    "qwen-demand-1-cold2": {
+      "load_ms": 1560.1,
+      "load_cpu_ms": 1557.8,
+      "first_ms": 710.145,
+      "first_cpu_ms": 321.345
+    },
+    "qwen-demand-2-cold0": {
+      "load_ms": 1522.8,
+      "load_cpu_ms": 1519.4,
+      "first_ms": 747.701,
+      "first_cpu_ms": 319.579
+    },
+    "qwen-demand-2-cold1": {
+      "load_ms": 1536.1,
+      "load_cpu_ms": 1532.2,
+      "first_ms": 704.184,
+      "first_cpu_ms": 316.059
+    },
+    "qwen-demand-2-cold2": {
+      "load_ms": 1530.4,
+      "load_cpu_ms": 1525.7,
+      "first_ms": 681.681,
+      "first_cpu_ms": 298.487
+    }
+  }
+}

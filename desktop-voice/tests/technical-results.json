@@ -1,0 +1,1260 @@
+{
+  "metric": "case-insensitive exact target with word boundaries, count per clip (not WER)",
+  "glossary_sha256": "9d37d3dcc10611350eda4b68b52a2122d56b49bf86d115b3914be68f6d8d6b39",
+  "summary": {
+    "previous": {
+      "review_ms": 0.193,
+      "encoder": [
+        "npu"
+      ],
+      "tech": {
+        "n": 52,
+        "raw_hit": 18,
+        "default_hit": 18,
+        "candidate_hit": 18
+      },
+      "control": {
+        "n": 12,
+        "raw_hit": 8,
+        "default_hit": 8,
+        "candidate_hit": 8
+      },
+      "negative": {
+        "n": 16,
+        "raw_hit": 13,
+        "default_hit": 13,
+        "candidate_hit": 13
+      }
+    },
+    "technical": {
+      "review_ms": 0.335,
+      "encoder": [
+        "npu"
+      ],
+      "tech": {
+        "n": 52,
+        "raw_hit": 25,
+        "default_hit": 30,
+        "candidate_hit": 31
+      },
+      "control": {
+        "n": 12,
+        "raw_hit": 8,
+        "default_hit": 8,
+        "candidate_hit": 8
+      },
+      "negative": {
+        "n": 16,
+        "raw_hit": 14,
+        "default_hit": 14,
+        "candidate_hit": 14
+      }
+    }
+  },
+  "samples": [
+    {
+      "id": "lessac-tech-01",
+      "sha256": "1db4bc910394aceee053e47b6d2c2694a8abb4cd1abcc388a734310582a74cec",
+      "target": "I2C",
+      "previous": [
+        "请检查方最总仙。",
+        "请检查方最总仙。",
+        []
+      ],
+      "technical": [
+        "请检查方最总仙。",
+        "请检查方最总仙。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-02",
+      "sha256": "8286ffa22fb7b13b685b8cdba87524489fad498b854272048a68b0e4d9869561",
+      "target": "I2C",
+      "previous": [
+        "Enable the I too cbos.",
+        "Enable the I too cbos.",
+        []
+      ],
+      "technical": [
+        "Enable the I two c bus.",
+        "Enable the I2C bus.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-03",
+      "sha256": "cac2e828ee8fea5ec684a44d5e627610032bd26f2010e598cccdca65e89ede00",
+      "target": "I2C",
+      "previous": [
+        "Connect the ice squared sea device.",
+        "Connect the ice squared sea device.",
+        []
+      ],
+      "technical": [
+        "Connect the ice squared sea device.",
+        "Connect the ice squared sea device.",
+        [
+          "Connect the I2C device."
+        ]
+      ]
+    },
+    {
+      "id": "lessac-tech-04",
+      "sha256": "4c7d514a629e6348ccc0f254d10ea407b01a91edbc004f0c438724278564ceb8",
+      "target": "SPI",
+      "previous": [
+        "这个模块使用接口。",
+        "这个模块使用接口。",
+        []
+      ],
+      "technical": [
+        "这个模块使用接口。",
+        "这个模块使用接口。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-05",
+      "sha256": "29c7fa6f421ad66767e4d762fa8461d04a49d98c2e8d9c1b219da69750c8e0ed",
+      "target": "SPI",
+      "previous": [
+        "Said the spi clock speed.",
+        "Said the spi clock speed.",
+        []
+      ],
+      "technical": [
+        "Said the spi clock speed.",
+        "Said the SPI clock speed.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-06",
+      "sha256": "b2b9fb3b40ec350351c8f4d72a47d941263aad13074a89bb7c5754df62f0c35d",
+      "target": "semantic analyzer",
+      "previous": [
+        "Build a semantic analyzer.",
+        "Build a semantic analyzer.",
+        []
+      ],
+      "technical": [
+        "Build a semantic analyzer.",
+        "Build a semantic analyzer.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-07",
+      "sha256": "3db2446d0bf9a547f5e8b2c88d6fe0a7396d9fc9388107a06fe6f13005da461c",
+      "target": "semantic analyzer",
+      "previous": [
+        "下一步实现。",
+        "下一步实现。",
+        []
+      ],
+      "technical": [
+        "下一步实现。",
+        "下一步实现。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-08",
+      "sha256": "31bf9bb596fb61719ac03b5e9d0e96af0ca922e70fe5eab7e3317b3542d5232f",
+      "target": "syntax tree",
+      "previous": [
+        "Please print the syntax tree.",
+        "Please print the syntax tree.",
+        []
+      ],
+      "technical": [
+        "Please print the syntax tree.",
+        "Please print the syntax tree.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-09",
+      "sha256": "835a1f085cde0359b4b4991f7af4ac59592953bed5596a2dfb69b7862fced038",
+      "target": "abstract syntax tree",
+      "previous": [
+        "这里生成。",
+        "这里生成。",
+        []
+      ],
+      "technical": [
+        "这里生成。",
+        "这里生成。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-10",
+      "sha256": "c8905db4f85f689c8e1b2e0f09e72e683d30292ffe9bd5c9d5537155ab8351bb",
+      "target": "semantic analysis",
+      "previous": [
+        "This is semantic analysis.",
+        "This is semantic analysis.",
+        []
+      ],
+      "technical": [
+        "This is semantic analysis.",
+        "This is semantic analysis.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-11",
+      "sha256": "7dc7f545a536f6522512ffd4a4152266c6c8c457aa8c18a5d56166799fa3884c",
+      "target": "parse tree",
+      "previous": [
+        "看看这课。",
+        "看看这课。",
+        []
+      ],
+      "technical": [
+        "看看这课。",
+        "看看这课。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-12",
+      "sha256": "b1eea8f7ee1ec74eb24dda4fed81f91f4700558cdfbfda91abfb9d120a3ab1f5",
+      "target": "lexical analysis",
+      "previous": [
+        "Start with lexico analysis.",
+        "Start with lexico analysis.",
+        []
+      ],
+      "technical": [
+        "Start with lexical analysis.",
+        "Start with lexical analysis.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-13",
+      "sha256": "ee6e79ebf4ea6ea339ad19f26ba13ceaa3da09000f5426d845ad8b26b5642e02",
+      "target": "UART",
+      "previous": [
+        "佩芝穿口。",
+        "佩芝穿口。",
+        []
+      ],
+      "technical": [
+        "佩芝穿口。",
+        "佩芝穿口。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-14",
+      "sha256": "10c7fc5c4dc2d11151ecae1ebeface207ca96583c2c5195b4c86053ed27d7f39",
+      "target": "GPIO",
+      "previous": [
+        "Check the gp I o pins.",
+        "Check the gp I o pins.",
+        []
+      ],
+      "technical": [
+        "Check the gp I o pins.",
+        "Check the GPIO pins.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-15",
+      "sha256": "2ccf19f9ad731651228dfc1f6842bc481e43571112720a9263e1fcf318aed295",
+      "target": "PWM",
+      "previous": [
+        "改编 pw占空笔。",
+        "改编 pw占空笔。",
+        []
+      ],
+      "technical": [
+        "改编 pwm占空笔。",
+        "改编 PWM占空笔。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-16",
+      "sha256": "15a21bfd02b774fcce0614007c22aa90433562eb301c9e3b1f16f269d0aaa089",
+      "target": "USB",
+      "previous": [
+        "Connect the USB cable.",
+        "Connect the USB cable.",
+        []
+      ],
+      "technical": [
+        "Connect the USB cable.",
+        "Connect the USB cable.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-17",
+      "sha256": "bbc0c4c59227a83f0f61537921e0504c1f517cc818d20b8e007349198c2779d7",
+      "target": "CPU",
+      "previous": [
+        "检测一下 CPU温度。",
+        "检测一下 CPU温度。",
+        []
+      ],
+      "technical": [
+        "检测一下 CPU温度。",
+        "检测一下 CPU温度。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-18",
+      "sha256": "6302aeb372eb23d69526f969453edd456f3846976e1637a3067e51682fc6bab9",
+      "target": "GPU",
+      "previous": [
+        "The GPU is busy.",
+        "The GPU is busy.",
+        []
+      ],
+      "technical": [
+        "The GPU is busy.",
+        "The GPU is busy.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-19",
+      "sha256": "106c76513f1fe1e98d6bd5e48750b259d15522307ab31a3289b2c6ba93063683",
+      "target": "NPU",
+      "previous": [
+        "本帝 NPU sil加速。",
+        "本帝 NPU sil加速。",
+        []
+      ],
+      "technical": [
+        "本帝 NPU sil加速。",
+        "本帝 NPU sil加速。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-20",
+      "sha256": "5ccfbe96d058bdadfeaf381df22399b90822e35aa830c7fd7943d7176642d147",
+      "target": "API",
+      "previous": [
+        "Call the API again.",
+        "Call the API again.",
+        []
+      ],
+      "technical": [
+        "Call the API again.",
+        "Call the API again.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-21",
+      "sha256": "66008180e97a8a4ca7d3e46bdd8463b8e83ddbc0ddd052ef94052b895c22e709",
+      "target": "MQTT",
+      "previous": [
+        "使用 mqtt协议。",
+        "使用 mqtt协议。",
+        []
+      ],
+      "technical": [
+        "使用 mq tt协议。",
+        "使用 MQTT协议。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-22",
+      "sha256": "a7c33d7ba2b36f5e235f773ce3825706b48ce7e2a038fd01216d8b6e740507c9",
+      "target": "LLVM",
+      "previous": [
+        "Try the lvm compiler.",
+        "Try the lvm compiler.",
+        []
+      ],
+      "technical": [
+        "Try the l lvm compiler.",
+        "Try the LLVM compiler.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-23",
+      "sha256": "3750dc2904965c034ba38c5c3be25e80ae270daf28705ea7fe73cacf904bbf4e",
+      "target": "symbol table",
+      "previous": [
+        "从这里读取。",
+        "从这里读取。",
+        []
+      ],
+      "technical": [
+        "从这里读取。",
+        "从这里读取。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-24",
+      "sha256": "6d22854d4bd4d9bef2267a4f345d24027b7c4dccec59966a23e5eacbf0aec726",
+      "target": "pointer arithmetic",
+      "previous": [
+        "Remember point or a rispetic.",
+        "Remember point or a rispetic.",
+        []
+      ],
+      "technical": [
+        "Remember pointer arithmetic.",
+        "Remember pointer arithmetic.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-25",
+      "sha256": "fb329b706be8a3ec88062233f3c4f54b66314fb49589d0b6e2ff8f159b5864a9",
+      "target": "cache hit",
+      "previous": [
+        "This is a cash hit.",
+        "This is a cash hit.",
+        []
+      ],
+      "technical": [
+        "This is a cash hit.",
+        "This is a cash hit.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-tech-26",
+      "sha256": "86c3e345921e7e8b81f4025499069a1cff80fd8e9282a51c18dc813d923f95a6",
+      "target": "binary search",
+      "previous": [
+        "试一下。",
+        "试一下。",
+        []
+      ],
+      "technical": [
+        "试一下。",
+        "试一下。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-control-01",
+      "sha256": "f65866516fd3794881b680f1a35e010ecf1c59a7d44e4273f8b11bbe4d5b9349",
+      "target": "mountain lake",
+      "previous": [
+        "We walked around the mountain lake.",
+        "We walked around the mountain lake.",
+        []
+      ],
+      "technical": [
+        "We walked around the mountain lake.",
+        "We walked around the mountain lake.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-control-02",
+      "sha256": "6d71362397ca0dce64f1a5ca70bfef2e2f14dabd3bb33e4ca8901a81c61a2bfa",
+      "target": "green tea",
+      "previous": [
+        "Order some green tea.",
+        "Order some green tea.",
+        []
+      ],
+      "technical": [
+        "Order some green tea.",
+        "Order some green tea.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-control-03",
+      "sha256": "502d165543e0477cc586696fca246d24f0eda6f3575f7ce3a5bcc9daebbd6c83",
+      "target": "weather forecast",
+      "previous": [
+        "Please check the weather forecast.",
+        "Please check the weather forecast.",
+        []
+      ],
+      "technical": [
+        "Please check the weather forecast.",
+        "Please check the weather forecast.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-control-04",
+      "sha256": "c1c66a6860f3fb43e85609e7cf2cad13505b51181258130aa770a7172926ee51",
+      "target": "silver spoon",
+      "previous": [
+        "这个此事。",
+        "这个此事。",
+        []
+      ],
+      "technical": [
+        "这个此事。",
+        "这个此事。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-control-05",
+      "sha256": "d9515a9f93f80ed46ed2da023c24347437de749dc0c822e75f05e9bd3cebbfa7",
+      "target": "火车站",
+      "previous": [
+        "明天早上在火车站见面。",
+        "明天早上在火车站见面。",
+        []
+      ],
+      "technical": [
+        "明天早上在火车站见面。",
+        "明天早上在火车站见面。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-control-06",
+      "sha256": "76ac9a6b4cd0d5a7db9a576c3a7a270da8e7958bf7be0dda1e4df641f5874d24",
+      "target": "图书馆",
+      "previous": [
+        "我们下午去图书馆看书。",
+        "我们下午去图书馆看书。",
+        []
+      ],
+      "technical": [
+        "我们下午去图书馆看书。",
+        "我们下午去图书馆看书。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-01",
+      "sha256": "0836d2da80684bed784ad5d89dfa0fa39eef061b606d6283afe2ff042dd8dc12",
+      "target": "spy",
+      "previous": [
+        "A spy was watching the door.",
+        "A spy was watching the door.",
+        []
+      ],
+      "technical": [
+        "A spy was watching the door.",
+        "A spy was watching the door.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-02",
+      "sha256": "8d33b841d4cd2d8121e08cd27cb3ee77daa8142e725784f1ec732886114e2a1b",
+      "target": "I see",
+      "previous": [
+        "I see a bird.",
+        "I see a bird.",
+        []
+      ],
+      "technical": [
+        "I see a bird.",
+        "I see a bird.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-03",
+      "sha256": "31e014cee17496e04775b554aee47b37bbd69100ece475a4b23637fe8a873bd6",
+      "target": "to see",
+      "previous": [
+        "I want to see the movie.",
+        "I want to see the movie.",
+        []
+      ],
+      "technical": [
+        "I want to see the movie.",
+        "I want to see the movie.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-04",
+      "sha256": "44b3665dfa313142b5c708ba4debace4b1adb9a398249c9d09f601e4a1ac2c78",
+      "target": "ice tea",
+      "previous": [
+        "什么 ice tea would be nice。",
+        "什么 ice tea would be nice。",
+        []
+      ],
+      "technical": [
+        "什么 ice tea would be nic？",
+        "什么 ice tea would be nic？",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-05",
+      "sha256": "6b197a13c5df6b7d90c80290033919b50a4ccc43c3b2c81bd7556639d3240753",
+      "target": "a pie",
+      "previous": [
+        "She made a pie.",
+        "She made a pie.",
+        []
+      ],
+      "technical": [
+        "She made a pie.",
+        "She made a pie.",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-06",
+      "sha256": "ca056c24ade0b815bfdc34c6c5a137a58adf6224e58162570790b87b0c4241bd",
+      "target": "苹果树",
+      "previous": [
+        "院子里有一颗苹果树。",
+        "院子里有一颗苹果树。",
+        []
+      ],
+      "technical": [
+        "院子里有一颗苹果树。",
+        "院子里有一颗苹果树。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-07",
+      "sha256": "d64a2c3a829b52c9413238b83f5a0505ebb23d0231d5b17ff0b1b1fed3169005",
+      "target": "一方",
+      "previous": [
+        "这是一方水土的故事。",
+        "这是一方水土的故事。",
+        []
+      ],
+      "technical": [
+        "这是一方水土的故事。",
+        "这是一方水土的故事。",
+        []
+      ]
+    },
+    {
+      "id": "lessac-negative-08",
+      "sha256": "e587d04db7a41310528dc9bb8c5970e480d7347b439d3698df2f346357ebf03b",
+      "target": "感谢",
+      "previous": [
+        "我想真心感谢大家的帮助。",
+        "我想真心感谢大家的帮助。",
+        []
+      ],
+      "technical": [
+        "我想真心感谢大家的帮助。",
+        "我想真心感谢大家的帮助。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-01",
+      "sha256": "e2120cd6404d920556bf78a258bbb9d638f9cbcb5d07f790f85020d9069066e1",
+      "target": "I2C",
+      "previous": [
+        "请检查方总仙。",
+        "请检查方总仙。",
+        []
+      ],
+      "technical": [
+        "请检查方总仙。",
+        "请检查方总仙。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-02",
+      "sha256": "09009d17ab437401f6a5cb7c79c0de7dc780c8c25bd1323d323753435f125870",
+      "target": "I2C",
+      "previous": [
+        "Enable the attus sea bus.",
+        "Enable the attus sea bus.",
+        []
+      ],
+      "technical": [
+        "Enable the attus sea bus.",
+        "Enable the attus sea bus.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-03",
+      "sha256": "6aa213830aadd63ae83a6d16f54234992be6f198d6c3b933ab8c8abf09df8ebd",
+      "target": "I2C",
+      "previous": [
+        "Connect the as squared seat of us.",
+        "Connect the as squared seat of us.",
+        []
+      ],
+      "technical": [
+        "Connect the as squared seat of us.",
+        "Connect the as squared seat of us.",
+        [
+          "Connect the as square root of us."
+        ]
+      ]
+    },
+    {
+      "id": "ryan-tech-04",
+      "sha256": "e4c0c114e4bbb3deb2aa698f330cd03d56a41cbf828200a0e92abd3b035e2f8d",
+      "target": "SPI",
+      "previous": [
+        "这个模块使用接口。",
+        "这个模块使用接口。",
+        []
+      ],
+      "technical": [
+        "这个模块使用接口。",
+        "这个模块使用接口。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-05",
+      "sha256": "eb9e9a25d90d477be1d1ba3c6a6eb13c1198277b71d564c1f0e0f0de8eb60807",
+      "target": "SPI",
+      "previous": [
+        "Set the sp oclock, speed.",
+        "Set the sp oclock, speed.",
+        []
+      ],
+      "technical": [
+        "Set the sp oclock, speed.",
+        "Set the sp oclock, speed.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-06",
+      "sha256": "ddf9601f02a8489b67c560b39e9b25e8d32f41300d4726d62ad762112a573ae3",
+      "target": "semantic analyzer",
+      "previous": [
+        "Build a semantic analyzer.",
+        "Build a semantic analyzer.",
+        []
+      ],
+      "technical": [
+        "Build a semantic analyzer.",
+        "Build a semantic analyzer.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-07",
+      "sha256": "819aa908cfa3c7c18d1c8d6d2e60a97a38927c2685f460cca939a1935c06b764",
+      "target": "semantic analyzer",
+      "previous": [
+        "下一步实现。",
+        "下一步实现。",
+        []
+      ],
+      "technical": [
+        "下一步实现 semantic analyzer。",
+        "下一步实现 semantic analyzer。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-08",
+      "sha256": "49daddf8bb89feab12150a8dabcc9f75cb6f7e836e7f67641c1ad9f1692ed878",
+      "target": "syntax tree",
+      "previous": [
+        "Please print this syntax tree.",
+        "Please print this syntax tree.",
+        []
+      ],
+      "technical": [
+        "Please print this syntax tree.",
+        "Please print this syntax tree.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-09",
+      "sha256": "34cbdc36bc25b363383ec5e916b32d5e3117a8666129a0f7d5bdda1e8eba5255",
+      "target": "abstract syntax tree",
+      "previous": [
+        "这里生成 abstract syntax tree。",
+        "这里生成 abstract syntax tree。",
+        []
+      ],
+      "technical": [
+        "这里生成 abstract syntax tree。",
+        "这里生成 abstract syntax tree。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-10",
+      "sha256": "dacb75eb2967f17fd71b28f3e382d017d94e160a6e0125168c430f5f36e320ef",
+      "target": "semantic analysis",
+      "previous": [
+        "This is samantic analysis.",
+        "This is samantic analysis.",
+        []
+      ],
+      "technical": [
+        "This is semantic analysis.",
+        "This is semantic analysis.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-11",
+      "sha256": "31df0950d2e1077fe3e3e6aa7da29539816f6390b8a72befe72ec206ce5f1767",
+      "target": "parse tree",
+      "previous": [
+        "看看这课。",
+        "看看这课。",
+        []
+      ],
+      "technical": [
+        "看看这课。",
+        "看看这课。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-12",
+      "sha256": "a1d97a095487bccf0ecbdcc87bcecfff5f7bde131e4c53292bf128295613c97e",
+      "target": "lexical analysis",
+      "previous": [
+        "Start with lexico analysis.",
+        "Start with lexico analysis.",
+        []
+      ],
+      "technical": [
+        "Start with lexical analysis.",
+        "Start with lexical analysis.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-13",
+      "sha256": "ea50634d542395129a2dda3cad47b28643ca8b80133295d7f581c0c947f333f4",
+      "target": "UART",
+      "previous": [
+        "配吃穿口。",
+        "配吃穿口。",
+        []
+      ],
+      "technical": [
+        "配吃穿口。",
+        "配吃穿口。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-14",
+      "sha256": "7721adf825079a4ca99bc60d4b8b7aa9e99f77f7f916eb6f3a1e5bcba21fb756",
+      "target": "GPIO",
+      "previous": [
+        "Check the gpa o pins.",
+        "Check the gpa o pins.",
+        []
+      ],
+      "technical": [
+        "Check the gpa o pins.",
+        "Check the gpa o pins.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-15",
+      "sha256": "ac55c38986576fe97424bd8247672fa61dd70ad7f2aaa5f0bf3913d021668334",
+      "target": "PWM",
+      "previous": [
+        "改编 pum战空笔。",
+        "改编 pum战空笔。",
+        []
+      ],
+      "technical": [
+        "改编 pwm战空笔。",
+        "改编 PWM战空笔。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-16",
+      "sha256": "2e0036bc3d4062e20fa4ec3b340d8203b1a33a0033f73a5433bc3d8599eee8d7",
+      "target": "USB",
+      "previous": [
+        "Connect the USB cable.",
+        "Connect the USB cable.",
+        []
+      ],
+      "technical": [
+        "Connect the USB cable.",
+        "Connect the USB cable.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-17",
+      "sha256": "ecb6663632576320f45f100d0e40a6d58134471642dcf8453af18838123af614",
+      "target": "CPU",
+      "previous": [
+        "检测一下 CPU温度。",
+        "检测一下 CPU温度。",
+        []
+      ],
+      "technical": [
+        "检测一下 CPU温度。",
+        "检测一下 CPU温度。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-18",
+      "sha256": "4edce51c8e1e4c6eec74dfbc56ac3ab232ce0c0acd9ecbf55da2acae5e8a14cc",
+      "target": "GPU",
+      "previous": [
+        "The GPU is busy.",
+        "The GPU is busy.",
+        []
+      ],
+      "technical": [
+        "The GPU is busy.",
+        "The GPU is busy.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-19",
+      "sha256": "0d0cc33e81b5d200416b31093c3348bc9406c3abeee48af189edd51e2f03b612",
+      "target": "NPU",
+      "previous": [
+        "本帝 NPU sil加苏。",
+        "本帝 NPU sil加苏。",
+        []
+      ],
+      "technical": [
+        "本帝 NPU sil加苏。",
+        "本帝 NPU sil加苏。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-20",
+      "sha256": "e12b72fca324d760da80290925eba99d2c7501fe23cde10ad4f7a8df57b67329",
+      "target": "API",
+      "previous": [
+        "Ally ap again.",
+        "Ally ap again.",
+        []
+      ],
+      "technical": [
+        "Call the appe again.",
+        "Call the appe again.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-21",
+      "sha256": "869ff79dfc43a37e38d2c8c931786950dd33a82e6fba390d615f6c36beca7a45",
+      "target": "MQTT",
+      "previous": [
+        "使用协议。",
+        "使用协议。",
+        []
+      ],
+      "technical": [
+        "使用 m协议。",
+        "使用 m协议。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-22",
+      "sha256": "1741545eb3faec14816f705687ab05256401aeb565a9cf2d5e21bd80212857c3",
+      "target": "LLVM",
+      "previous": [
+        "Try the lvm compiler.",
+        "Try the lvm compiler.",
+        []
+      ],
+      "technical": [
+        "Try the l lvm compiler.",
+        "Try the LLVM compiler.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-23",
+      "sha256": "a02ae7c8e42cf058718fe872cebb24ded971079d1977348a88828fa625406acd",
+      "target": "symbol table",
+      "previous": [
+        "从这里读取。",
+        "从这里读取。",
+        []
+      ],
+      "technical": [
+        "从这里读取 symbol table。",
+        "从这里读取 symbol table。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-24",
+      "sha256": "2a9b266eebda568a5bd5389b6d4f3b9e6091107bbcdcd4bbf361e6f2f0f9def4",
+      "target": "pointer arithmetic",
+      "previous": [
+        "Remember pointer arithmetic.",
+        "Remember pointer arithmetic.",
+        []
+      ],
+      "technical": [
+        "Remember pointer arithmetic.",
+        "Remember pointer arithmetic.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-25",
+      "sha256": "925c4c7b73d7746e16d696b989f2593495d970279a4ce053eb6889a21966d853",
+      "target": "cache hit",
+      "previous": [
+        "This is a cash hit.",
+        "This is a cash hit.",
+        []
+      ],
+      "technical": [
+        "This is a cash hit.",
+        "This is a cash hit.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-tech-26",
+      "sha256": "e9742de1a11dbacdd5814ad97ce486a9784f5f517b8a0251c27eb4125e6e79a1",
+      "target": "binary search",
+      "previous": [
+        "试一下。",
+        "试一下。",
+        []
+      ],
+      "technical": [
+        "试一下。",
+        "试一下。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-control-01",
+      "sha256": "0bbc22f77bcd9fa13b7896306080068f0764acc21d9a45816396ca5340db86bc",
+      "target": "mountain lake",
+      "previous": [
+        "We walked to run the mont and lake.",
+        "We walked to run the mont and lake.",
+        []
+      ],
+      "technical": [
+        "We walked to run the mont in lake.",
+        "We walked to run the mont in lake.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-control-02",
+      "sha256": "62a2bdf4114d26b4fdf6e7daacd6f26c052ce885ee50dc17da1d6525bffe6c8d",
+      "target": "green tea",
+      "previous": [
+        "Order some green tea.",
+        "Order some green tea.",
+        []
+      ],
+      "technical": [
+        "Order some green tea.",
+        "Order some green tea.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-control-03",
+      "sha256": "9a6ca02e375c7d37912347b8c11b12e4a6ddc199289ad8ba72c822431fc995c0",
+      "target": "weather forecast",
+      "previous": [
+        "Please check the weather forecass.",
+        "Please check the weather forecass.",
+        []
+      ],
+      "technical": [
+        "Please check the weather forecass.",
+        "Please check the weather forecass.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-control-04",
+      "sha256": "7325776a9f3b6e32a72d2f53b1bbf568321ff3031cb0660a4690fe1b9d85690d",
+      "target": "silver spoon",
+      "previous": [
+        "这个此事。",
+        "这个此事。",
+        []
+      ],
+      "technical": [
+        "这个此事。",
+        "这个此事。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-control-05",
+      "sha256": "29baee7487fa95542f2be05686c5f6f8b3ecf27538c282623e8d255e713e3eff",
+      "target": "火车站",
+      "previous": [
+        "明天早上在火车站见面。",
+        "明天早上在火车站见面。",
+        []
+      ],
+      "technical": [
+        "明天早上在火车站见面。",
+        "明天早上在火车站见面。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-control-06",
+      "sha256": "76ac9a6b4cd0d5a7db9a576c3a7a270da8e7958bf7be0dda1e4df641f5874d24",
+      "target": "图书馆",
+      "previous": [
+        "我们下午去图书馆看书。",
+        "我们下午去图书馆看书。",
+        []
+      ],
+      "technical": [
+        "我们下午去图书馆看书。",
+        "我们下午去图书馆看书。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-01",
+      "sha256": "63551798aabe31adc7dc23cc7ef4866396fe7049249de45fccf2d91b646edf3a",
+      "target": "spy",
+      "previous": [
+        "A spy was watching the door.",
+        "A spy was watching the door.",
+        []
+      ],
+      "technical": [
+        "A spy was watching the door.",
+        "A spy was watching the door.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-02",
+      "sha256": "1f68feaa8b9e1ec79bd0b78fa5c975a8c0df42e5e22123ddd65fc39c6b036d2d",
+      "target": "I see",
+      "previous": [
+        "A bird.",
+        "A bird.",
+        []
+      ],
+      "technical": [
+        "Sea a bird.",
+        "Sea a bird.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-03",
+      "sha256": "0cd25d0c5b7844b0b35e14b1ccd7d94f37dd4599a6be620fbc2f5c9a9a570d29",
+      "target": "to see",
+      "previous": [
+        "I want to see the movie.",
+        "I want to see the movie.",
+        []
+      ],
+      "technical": [
+        "I want to see the movie.",
+        "I want to see the movie.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-04",
+      "sha256": "d7853cc1342edf2f13dc3a1e6ef566a74cd4385bbdc2743c3ced5715bff98121",
+      "target": "ice tea",
+      "previous": [
+        "I stee would be nice.",
+        "I stee would be nice.",
+        []
+      ],
+      "technical": [
+        "Some ice tea would be nice.",
+        "Some ice tea would be nice.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-05",
+      "sha256": "5e0455be1e0c11c9c78ab8ddb0d9c2bf0ed517fff96f0a4d8a88e4cada191421",
+      "target": "a pie",
+      "previous": [
+        "She made a pi.",
+        "She made API.",
+        []
+      ],
+      "technical": [
+        "She made a poet.",
+        "She made a poet.",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-06",
+      "sha256": "ca056c24ade0b815bfdc34c6c5a137a58adf6224e58162570790b87b0c4241bd",
+      "target": "苹果树",
+      "previous": [
+        "院子里有一颗苹果树。",
+        "院子里有一颗苹果树。",
+        []
+      ],
+      "technical": [
+        "院子里有一颗苹果树。",
+        "院子里有一颗苹果树。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-07",
+      "sha256": "1e4cb8a27ec7bd5255ca3d2520cb85dda577a599e1bf3ec05c15a71a9a155073",
+      "target": "一方",
+      "previous": [
+        "这是一方水土的故事。",
+        "这是一方水土的故事。",
+        []
+      ],
+      "technical": [
+        "这是一方水土的故事。",
+        "这是一方水土的故事。",
+        []
+      ]
+    },
+    {
+      "id": "ryan-negative-08",
+      "sha256": "efa2f05cc8afbf7ede1862da50897aa3a75cc97bae7603812a433de6be874454",
+      "target": "感谢",
+      "previous": [
+        "我想真心感谢大家的帮助。",
+        "我想真心感谢大家的帮助。",
+        []
+      ],
+      "technical": [
+        "我想真心感谢大家的帮助。",
+        "我想真心感谢大家的帮助。",
+        []
+      ]
+    }
+  ]
+}

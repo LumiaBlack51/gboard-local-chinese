@@ -1,0 +1,5 @@
+# RapidFuzz manylinux wheels, x86-64 CPython 3.11 to 3.13.
+rapidfuzz==3.14.3 \
+    --hash=sha256:cfe8df315ab4e6db4e1be72c5170f8e66021acde22cd2f9d04d2058a9fd8162e \
+    --hash=sha256:6c5f545f454871e6af05753a0172849c82feaf0f521c5ca62ba09e1b382d6382 \
+    --hash=sha256:43e38c1305cffae8472572a0584d4ffc2f130865586a81038ca3965301f7c97c

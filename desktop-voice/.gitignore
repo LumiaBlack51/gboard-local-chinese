@@ -1,0 +1,17 @@
+# Local builds, downloaded models and compiled device graphs
+/build/
+/addon/build*/
+/.venv/
+/venv/
+/models/
+/cache/
+*.onnx
+*.blob
+*.npy
+*.npz
+*.deb
+# Private vocabulary, feedback and session data
+voice-local/
+voice-terms.tsv
+cloud-phrases.tsv
+last.json

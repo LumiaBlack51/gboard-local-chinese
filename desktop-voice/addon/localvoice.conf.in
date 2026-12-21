@@ -1,0 +1,14 @@
+[Addon]
+Name=Local Voice
+Name[zh_CN]=本地语音输入
+Comment=Tap to dictate, Enter to finish, Esc to cancel. Hold for push-to-talk.
+Comment[zh_CN]=点按快捷键说话，Enter 结束填入，Esc 取消。也可按住说话
+Type=SharedLibrary
+Library=@LIBRARY@
+Category=Module
+Version=0.1.0
+OnDemand=False
+Configurable=True
+
+[Addon/Dependencies]
+0=core:5.1.0

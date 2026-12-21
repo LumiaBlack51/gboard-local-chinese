@@ -1,0 +1,74 @@
+{
+  "qwen-demand-0-cold0": {
+    "load_ms": 1671.1,
+    "load_cpu_ms": 1655.1,
+    "first_ms": 736.877,
+    "first_cpu_ms": 311.523
+  },
+  "qwen-demand-0-cold1": {
+    "load_ms": 1662.1,
+    "load_cpu_ms": 1650.3,
+    "first_ms": 758.522,
+    "first_cpu_ms": 296.35
+  },
+  "qwen-demand-0-cold2": {
+    "load_ms": 1592.3,
+    "load_cpu_ms": 1577.2,
+    "first_ms": 707.97,
+    "first_cpu_ms": 327.788
+  },
+  "qwen-demand-3-cold0": {
+    "load_ms": 1662.2,
+    "load_cpu_ms": 1652.3,
+    "first_ms": 720.459,
+    "first_cpu_ms": 292.722
+  },
+  "qwen-demand-3-cold1": {
+    "load_ms": 1534.8,
+    "load_cpu_ms": 1525.4,
+    "first_ms": 675.576,
+    "first_cpu_ms": 298.546
+  },
+  "qwen-demand-3-cold2": {
+    "load_ms": 1586.6,
+    "load_cpu_ms": 1575.2,
+    "first_ms": 632.927,
+    "first_cpu_ms": 256.184
+  },
+  "qwen-w8-1-cold0": {
+    "load_ms": 1776.6,
+    "load_cpu_ms": 1430.6,
+    "first_ms": 657.46,
+    "first_cpu_ms": 331.928
+  },
+  "qwen-w8-1-cold1": {
+    "load_ms": 1352.1,
+    "load_cpu_ms": 1347.0,
+    "first_ms": 638.194,
+    "first_cpu_ms": 313.508
+  },
+  "qwen-w8-1-cold2": {
+    "load_ms": 1275.2,
+    "load_cpu_ms": 1265.6,
+    "first_ms": 600.64,
+    "first_cpu_ms": 274.858
+  },
+  "qwen-w8-2-cold0": {
+    "load_ms": 1302.8,
+    "load_cpu_ms": 1296.5,
+    "first_ms": 612.625,
+    "first_cpu_ms": 287.527
+  },
+  "qwen-w8-2-cold1": {
+    "load_ms": 1346.0,
+    "load_cpu_ms": 1340.4,
+    "first_ms": 642.952,
+    "first_cpu_ms": 312.136
+  },
+  "qwen-w8-2-cold2": {
+    "load_ms": 1299.9,
+    "load_cpu_ms": 1287.3,
+    "first_ms": 552.744,
+    "first_cpu_ms": 269.312
+  }
+}

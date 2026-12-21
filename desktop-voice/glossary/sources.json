@@ -1,0 +1,67 @@
+{
+  "mypy.tar.gz": {
+    "source": "Mypy",
+    "url": "https://files.pythonhosted.org/packages/c0/77/8f0d0001ffad290cef2f7f216f96c814866248a0b92a722365ed54648e7e/mypy-1.18.2.tar.gz",
+    "sha256": "06a398102a5f203d7477b2923dda3634c36727fa5c237d8f859ef90c42a9924b"
+  },
+  "micropython.tar.gz": {
+    "source": "MicroPython",
+    "url": "https://codeload.github.com/micropython/micropython/tar.gz/refs/tags/v1.25.0",
+    "sha256": "b9fa8ca6725332efbc4b796696c9a794460304c6535bbc5cca809c818befc886"
+  },
+  "sakura-vocabulary.json": {
+    "source": "ProgramVocabulary",
+    "url": "https://raw.githubusercontent.com/Sakura4036/program-vocabulary/3f6b82e73f276c88c26c91933419136a835dc4f9/vocabulary/vocabulary.json",
+    "sha256": "4307b2c13407aa5ea051b464d10de146d7f2778eaefc87818e1cda7825ce4ddb"
+  },
+  "sakura-LICENSE": {
+    "source": "ProgramVocabulary",
+    "url": "https://raw.githubusercontent.com/Sakura4036/program-vocabulary/3f6b82e73f276c88c26c91933419136a835dc4f9/LICENSE",
+    "sha256": "d672d8119b39db7a70e6dc4d98f9af12d10b364475cda8ce2bdb812540289438"
+  },
+  "rustc-glossary.md": {
+    "source": "Rustc",
+    "url": "https://raw.githubusercontent.com/rust-lang/rustc-dev-guide/37d5466cf8ee79c317b3d2427240626b87980d34/src/appendix/glossary.md",
+    "sha256": "e9dac6d4d5ab2d95572f0384173e8622035181dc32300947293b67cb1cff240d"
+  },
+  "rustc-LICENSE-MIT": {
+    "source": "Rustc",
+    "url": "https://raw.githubusercontent.com/rust-lang/rustc-dev-guide/37d5466cf8ee79c317b3d2427240626b87980d34/LICENSE-MIT",
+    "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+  },
+  "cspell-software-tools.txt": {
+    "source": "CSpell",
+    "url": "https://raw.githubusercontent.com/streetsidesoftware/cspell-dicts/04b42068da706e029e7bb20539ccceace7d5216a/dictionaries/software-terms/src/software-tools.txt",
+    "sha256": "ca8c70256dc3774b954bd9e81209bb71e559d7fe814a1922fbd8d80178100231"
+  },
+  "cspell-LICENSE": {
+    "source": "CSpell",
+    "url": "https://raw.githubusercontent.com/streetsidesoftware/cspell-dicts/04b42068da706e029e7bb20539ccceace7d5216a/dictionaries/software-terms/LICENSE",
+    "sha256": "6245ecd81789d113a600fa0e4f5f503e6d1b4f425860f6047dc945560dfcf13c"
+  },
+  "cspell-software-terms.txt": {
+    "source": "CSpell",
+    "url": "https://raw.githubusercontent.com/streetsidesoftware/cspell-dicts/04b42068da706e029e7bb20539ccceace7d5216a/dictionaries/software-terms/src/software-terms.txt",
+    "sha256": "0d3422b3b4a6ed3fc83cf38af67c665b97bb06f0db5db018f5478453cad12800"
+  },
+  "zephyr-intro.rst": {
+    "source": "Zephyr",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/v4.2.0/doc/introduction/index.rst",
+    "sha256": "d6bfdf9a383f2f7cf806d79308566522aab3ad933c6377dbeb2b0004833cd200"
+  },
+  "zephyr-network.rst": {
+    "source": "Zephyr",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/v4.2.0/doc/connectivity/networking/overview.rst",
+    "sha256": "2c36496e6171384528fcbdee8470238e1df2f1d69e1e6f03e74e5d9dbfebf70a"
+  },
+  "zephyr-glossary.rst": {
+    "source": "Zephyr",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/v4.2.0/doc/glossary.rst",
+    "sha256": "ac920bbdfe0336951fde9e4bf76910f030fa994e0bb168b999c23b8d4641297a"
+  },
+  "zephyr-LICENSE": {
+    "source": "Zephyr",
+    "url": "https://raw.githubusercontent.com/zephyrproject-rtos/zephyr/v4.2.0/LICENSE",
+    "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+  }
+}

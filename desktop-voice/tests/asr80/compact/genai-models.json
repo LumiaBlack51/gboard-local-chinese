@@ -1,0 +1,182 @@
+{
+  "0.6": {
+    "repo": "paloik/Qwen3-ASR-0.6B-int8-ov",
+    "revision": "b183948c2ec1d74c3db94f41f3aad6cf664532ad",
+    "files": {
+      "added_tokens.json": {
+        "size": 1566,
+        "git_blob": "0392e6cfed1ceb0679ecad2450fbacc40dfca138"
+      },
+      "chat_template.jinja": {
+        "size": 1099,
+        "git_blob": "5a49c7491040017bb9018327dc1fcc2d8a993798"
+      },
+      "config.json": {
+        "size": 5819,
+        "git_blob": "1ed26db784ee155d338a447cfd1b2280c50a01ba"
+      },
+      "generation_config.json": {
+        "size": 166,
+        "git_blob": "f85b9d1b2d942b840db19f8fc324e91d56e48b90"
+      },
+      "merges.txt": {
+        "size": 1671853,
+        "git_blob": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      },
+      "openvino_audio_encoder_model.bin": {
+        "size": 192401532,
+        "sha256": "c1930ca91ebf9de596630a44bdfa50499da4594f07a817fe54885cb68366e430"
+      },
+      "openvino_audio_encoder_model.xml": {
+        "size": 813435,
+        "git_blob": "ea97040bf43e860f84a3eb39d7bc9dfa22291433"
+      },
+      "openvino_config.json": {
+        "size": 470,
+        "git_blob": "89d266a79c1b48ad6ce29685dfebe28a551bb560"
+      },
+      "openvino_detokenizer.bin": {
+        "size": 2190496,
+        "sha256": "5d61185747c1da506c668eb78d79b2a4f3431b38a62c4ba53a5817cb7357bdb8"
+      },
+      "openvino_detokenizer.xml": {
+        "size": 6956,
+        "git_blob": "c3e622170bd8c586d1f49dda478c3b55b2f69592"
+      },
+      "openvino_language_model.bin": {
+        "size": 597239105,
+        "sha256": "56d306cbffd3c7fef98f671cb7d09a334140e218080f06edc974af8f2e9784c0"
+      },
+      "openvino_language_model.xml": {
+        "size": 2550840,
+        "git_blob": "2de7812f56a101699aa069d39493839facb602e9"
+      },
+      "openvino_text_embeddings_model.bin": {
+        "size": 155886340,
+        "sha256": "c7c938c5ab29342eda835522f8490ac60783c5f3b3591a618c8ca610cb29dec4"
+      },
+      "openvino_text_embeddings_model.xml": {
+        "size": 5945,
+        "git_blob": "e5988f78b5c6fe147dbbb0b558dac10f705259be"
+      },
+      "openvino_tokenizer.bin": {
+        "size": 5590740,
+        "sha256": "07b764efecf0fc0573559051f5f46778dca48dd6738fc4adaf6427ac3001da8e"
+      },
+      "openvino_tokenizer.xml": {
+        "size": 26844,
+        "git_blob": "03b1539d9aaf53c0c188c7f8767a81e1e570af3e"
+      },
+      "preprocessor_config.json": {
+        "size": 357,
+        "git_blob": "75e4c8b236a4eb03aff21b82e719030f3b0f8721"
+      },
+      "special_tokens_map.json": {
+        "size": 1008,
+        "git_blob": "fca9909b535ff91b68474e5ee7258e1574e60d1e"
+      },
+      "tokenizer.json": {
+        "size": 11429377,
+        "sha256": "bd2a97b55c8f7f9c328c73ee9b9178771037e9f566dfca8e238a063d41cbac92"
+      },
+      "tokenizer_config.json": {
+        "size": 12488,
+        "git_blob": "c581f7a4e46f8c1260b01702430cb1a6642661f6"
+      },
+      "vocab.json": {
+        "size": 2776833,
+        "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      }
+    }
+  },
+  "1.7": {
+    "repo": "paloik/Qwen3-ASR-1.7B-int8-ov",
+    "revision": "37493127c9191a7b7340e695e97045465c0a55cb",
+    "files": {
+      "added_tokens.json": {
+        "size": 1566,
+        "git_blob": "0392e6cfed1ceb0679ecad2450fbacc40dfca138"
+      },
+      "chat_template.jinja": {
+        "size": 1099,
+        "git_blob": "5a49c7491040017bb9018327dc1fcc2d8a993798"
+      },
+      "config.json": {
+        "size": 5820,
+        "git_blob": "cc2e204350cdf772716b3203cfdb20e1b7bf8e36"
+      },
+      "generation_config.json": {
+        "size": 166,
+        "git_blob": "f85b9d1b2d942b840db19f8fc324e91d56e48b90"
+      },
+      "merges.txt": {
+        "size": 1671853,
+        "git_blob": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      },
+      "openvino_audio_encoder_model.bin": {
+        "size": 324604796,
+        "sha256": "bd43880884419b1854a4d2fd0bb05204feb15ca837a13af8f296a73127348aca"
+      },
+      "openvino_audio_encoder_model.xml": {
+        "size": 1075109,
+        "git_blob": "277f790f94303ffd2d41aa310b7d1ed44ea63ef4"
+      },
+      "openvino_config.json": {
+        "size": 470,
+        "git_blob": "00802f80b7301b507ca952f7499ff6407ae94def"
+      },
+      "openvino_detokenizer.bin": {
+        "size": 2190496,
+        "sha256": "5d61185747c1da506c668eb78d79b2a4f3431b38a62c4ba53a5817cb7357bdb8"
+      },
+      "openvino_detokenizer.xml": {
+        "size": 6956,
+        "git_blob": "af3e3fc312f071702a400a0b178fab00fc1a89f9"
+      },
+      "openvino_language_model.bin": {
+        "size": 1722398017,
+        "sha256": "7471e8231f9eb6f2d0289af6d2c145bfdd1902e14d51e5d5eecf3ae43483d4ad"
+      },
+      "openvino_language_model.xml": {
+        "size": 2551711,
+        "git_blob": "4c2b9792b17c4d0f593b0f083150186c3795a42e"
+      },
+      "openvino_text_embeddings_model.bin": {
+        "size": 311468804,
+        "sha256": "708da3731452a762c8991024c1e0924e7c33beff458be0f564683a42b3189b4c"
+      },
+      "openvino_text_embeddings_model.xml": {
+        "size": 5945,
+        "git_blob": "a65bddc3516231e8dd392a5471ae4956574b7696"
+      },
+      "openvino_tokenizer.bin": {
+        "size": 5590740,
+        "sha256": "07b764efecf0fc0573559051f5f46778dca48dd6738fc4adaf6427ac3001da8e"
+      },
+      "openvino_tokenizer.xml": {
+        "size": 26844,
+        "git_blob": "94e164399dc092a6545d2b12c68874d43f619d47"
+      },
+      "preprocessor_config.json": {
+        "size": 357,
+        "git_blob": "75e4c8b236a4eb03aff21b82e719030f3b0f8721"
+      },
+      "special_tokens_map.json": {
+        "size": 1008,
+        "git_blob": "fca9909b535ff91b68474e5ee7258e1574e60d1e"
+      },
+      "tokenizer.json": {
+        "size": 11429377,
+        "sha256": "bd2a97b55c8f7f9c328c73ee9b9178771037e9f566dfca8e238a063d41cbac92"
+      },
+      "tokenizer_config.json": {
+        "size": 12488,
+        "git_blob": "c581f7a4e46f8c1260b01702430cb1a6642661f6"
+      },
+      "vocab.json": {
+        "size": 2776833,
+        "git_blob": "4783fe10ac3adce15ac8f358ef5462739852c569"
+      }
+    }
+  }
+}

@@ -4,6 +4,10 @@
 
 代码仓库公开，正式安装包位于 [最新 Release](https://github.com/LumiaBlack51/gboard-local-chinese/releases/latest)。APK 包含原 Gboard 闭源代码，新增源码不改变第三方代码及数据的许可。签名私钥不在仓库或 Release 中。
 
+## Linux 桌面语音输入
+
+[桌面语音插件](desktop-voice/README.md)接入 Fcitx5 和雾凇拼音。轻按 Win+V 后说话，停顿时继续录音，按回车结束并填入，按 Esc 取消。也可以按住说话、松开结束。按 Tab 可选词或记住术语。语音进程按次启动，支持本地中英混合词库和 Intel NPU 加速。桌面版独立安装，不包含在手机 APK 中。
+
 ## 已实现
 
 - 1.3.11 启用扩展字表，支持继续翻页选取生僻字。在普通输入框分别选「小」「鲸」，重复两次后，连打 `xiaojing` 即可选「小鲸」。
