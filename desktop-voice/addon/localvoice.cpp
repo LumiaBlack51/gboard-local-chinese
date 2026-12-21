@@ -8,6 +8,7 @@
 #include <fcitx/inputpanel.h>
 #include <fcitx/instance.h>
 #include <functional>
+#include <iterator>
 #include <optional>
 #include <sstream>
 
@@ -121,9 +122,12 @@ static Text highlightedPreview(const std::string &value, const std::string &orig
 }
 
 class LocalVoice final : public AddonInstance, public TrackableObject<LocalVoice> {
-    enum class Phase { Idle, Recording, Processing, Preview, Error };
+    enum class Phase { Idle, Starting, RetryWait, Recording, Processing, Preview, Error };
+    static constexpr int retryDelaysMs[] = {250, 600};
+    static constexpr int startupTimeoutMs = 3000;
     struct Session {
         Phase phase = Phase::Idle;
+        size_t retries = 0;
         TrackableObjectReference<InputContext> target;
         std::string im;
         std::optional<std::pair<unsigned, unsigned>> cursor;
@@ -137,6 +141,11 @@ class LocalVoice final : public AddonInstance, public TrackableObject<LocalVoice
         bool confirmOnly = false;
         std::vector<std::string> suggestions, terms;
         bool paused = false;
+
+        bool canStop() const {
+            return phase == Phase::Starting || phase == Phase::RetryWait ||
+                   phase == Phase::Recording;
+        }
     };
 
 public:
@@ -153,7 +162,7 @@ public:
             CLOCK_MONOTONIC, 0, 1000, [this](EventSourceTime *, uint64_t) {
                 const bool stopKey = holdingStop_;
                 clearHeld();
-                if (!stopKey && session_.phase == Phase::Recording) {
+                if (!stopKey && session_.canStop()) {
                     if (session_.tapped && !session_.repeated) {
                         handsFree();
                     } else {
@@ -322,12 +331,12 @@ private:
                 // The second press only ends this turn. Keep swallowing its
                 // repeats even if the worker finishes before the key goes up.
                 event.filterAndAccept();
+                if (session_.canStop()) {
+                    stop();
+                }
                 held_ = ic->watch();
                 heldKey_ = raw;
                 holdingStop_ = true;
-                if (session_.phase == Phase::Recording) {
-                    stop();
-                }
                 return;
             }
             if (session_.phase != Phase::Idle) {
@@ -369,7 +378,7 @@ private:
             event.filterAndAccept();
             if (session_.phase == Phase::Preview) {
                 choose(-1);
-            } else if (session_.phase == Phase::Recording) {
+            } else if (session_.canStop()) {
                 stop();
             } else if (session_.phase == Phase::Error) {
                 finish();
@@ -389,7 +398,6 @@ private:
         edits_.clear();
         ++generation_;
         session_.started = now(CLOCK_MONOTONIC);
-        session_.phase = Phase::Recording;
         session_.target = ic->watch();
         session_.im = instance_->inputMethod(ic);
         const auto &surrounding = ic->surroundingText();
@@ -399,8 +407,17 @@ private:
         if (ic->cursorRect().height() > 0) {
             session_.rect = ic->cursorRect();
         }
+        startWorker();
+    }
+
+    void startWorker() {
+        session_.phase = Phase::Starting;
         if (!worker_.start()) {
-            error("无法启动本地语音，请检查安装");
+            workerFailure("无法启动本地语音，请检查安装");
+            return;
+        }
+        if (session_.handsFree && !worker_.sendLine("tap")) {
+            workerFailure("本地语音已断开");
             return;
         }
         io_ = instance_->eventLoop().addIOEvent(
@@ -409,22 +426,47 @@ private:
                 readWorker(fd, flags);
                 return true;
             });
+        afterMs(startupTimeoutMs);
         status("正在启动麦克风  ·  Esc 取消");
+    }
+
+    void workerFailure(const std::string &message, bool timedOut = false) {
+        if (session_.phase != Phase::Starting || session_.retries >= std::size(retryDelaysMs)) {
+            error(message);
+            return;
+        }
+        io_.reset();
+        worker_.finish("cancel");
+        // Keep the target, original key timing and tap/Tab decisions. An
+        // incomplete frame belongs exclusively to the discarded socket.
+        session_.buffer.clear();
+        session_.phase = Phase::RetryWait;
+        const int delay = retryDelaysMs[session_.retries++];
+        // A wedged worker may need the reaper's full 750 ms cancellation grace.
+        afterMs(timedOut ? 1000 : delay);
+        status("语音启动失败，正在重试 " + std::to_string(session_.retries) + "/" +
+                   std::to_string(std::size(retryDelaysMs)),
+               {}, "Esc 取消");
     }
 
     void handsFree() {
         if (!validTarget()) {
             finish();
-        } else if (!worker_.sendLine("tap")) {
-            error("本地语音已断开");
-        } else {
-            session_.handsFree = true;
+            return;
+        }
+        session_.handsFree = true;
+        if (session_.phase == Phase::RetryWait) {
+            return;
+        }
+        if (!worker_.sendLine("tap")) {
+            workerFailure("本地语音已断开");
+        } else if (session_.phase == Phase::Recording) {
             showListening();
         }
     }
 
     void stop() {
-        if (!validTarget()) {
+        if (!validTarget() || session_.phase == Phase::RetryWait) {
             finish();
         } else if (!worker_.sendLine("stop")) {
             error("本地语音已断开");
@@ -452,7 +494,7 @@ private:
                 return;
             }
             if (n <= 0) {
-                error("本地语音已断开");
+                workerFailure("本地语音已断开");
                 return;
             }
             // Search only the new block. A long final result can span many
@@ -501,9 +543,17 @@ private:
             f.push_back(std::move(field));
         }
         if (f.size() == 2 && f[0] == "error") {
-            error(excerpt(f[1]));
-        } else if (f.size() == 2 && f[0] == "level" && f[1].size() == 1 && f[1][0] >= '0' &&
-                   f[1][0] <= '5') {
+            workerFailure(excerpt(f[1]));
+            return true;
+        }
+        // The microphone reports a level even for digital silence. Workers
+        // without meters may instead send a partial or a result first.
+        if (session_.phase == Phase::Starting) {
+            timer_->setEnabled(false);
+            session_.phase = Phase::Recording;
+        }
+        if (f.size() == 2 && f[0] == "level" && f[1].size() == 1 && f[1][0] >= '0' &&
+            f[1][0] <= '5') {
             const int level = f[1][0] - '0';
             if (session_.phase == Phase::Recording && session_.level != level) {
                 session_.level = level;
@@ -676,6 +726,15 @@ private:
     void onTimeout() {
         if (!validTarget()) {
             finish();
+        } else if (session_.phase == Phase::Starting) {
+            workerFailure("麦克风启动超时，请检查音频输入", true);
+        } else if (session_.phase == Phase::RetryWait) {
+            // Resolve a pending key-up before reopening the microphone.
+            if (releaseTimer_->isEnabled()) {
+                afterMs(60);
+            } else {
+                startWorker();
+            }
         } else if (session_.phase == Phase::Processing) {
             error("语音识别超时");
         } else if (session_.phase == Phase::Preview && !session_.paused &&

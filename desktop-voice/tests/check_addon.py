@@ -47,9 +47,20 @@ assert os.environ.get('GBOARD_VOICE_LEVELS') == '1'
 log('started')
 mode = (root / 'mode').read_text().strip()
 if mode == 'crash':
+    sys.stdout.write('par')  # truncated frame must not leak into a retry
     sys.exit(1)
 if mode == 'hang':
     time.sleep(20)
+if mode == 'lost-input':
+    print('level\t0')
+    print('error\t读取麦克风失败', flush=True)
+    sys.exit(0)
+if mode == 'stop-error':
+    for command in sys.stdin:
+        if command.strip() == 'stop':
+            print('error\t录音太短', flush=True)
+            break
+    sys.exit(0)
 if mode == 'error':
     print('error\t识别报错', flush=True)
     sys.exit(0)
@@ -206,6 +217,96 @@ def private_fcitx(conf: Path, voice_home: Path | None = None, extra_env: dict | 
                         server.terminate()
             finally:
                 daemon.terminate()
+
+
+def check_startup(s):
+    mode = s.voice_home / 'mode'
+    log = s.voice_home / 'events'
+    children = Path(f'/proc/{s.pid}/task/{s.pid}/children')
+
+    def events():
+        return log.read_text().splitlines()
+
+    def panel(label):
+        return any(label in str(p[2]) for p in s.panels)
+
+    def begin(name, *, hold=False):
+        wait_for(lambda: not children.read_text().strip())
+        log.write_text('')
+        mode.write_text(name)
+        s.commits.clear()
+        s.panels.clear()
+        if hold:
+            assert s.key()
+        else:
+            s.tap()
+
+    # Missing executable, early EOF and startup timeout all recover without
+    # another shortcut. A tap during backoff must reach the replacement once.
+    program = s.voice_home / 'bin/voice-worker'
+    for name in ('missing', 'crash', 'hang'):
+        if name == 'missing':
+            program.chmod(0o600)
+        begin(name)
+        wait_for(lambda: panel('正在重试 1/2'), timeout=4)
+        assert not panel('正在听')
+        mode.write_text('wait-tap')
+        program.chmod(0o700)
+        wait_for(lambda: panel('正在听'))
+        expected = ([] if name == 'missing' else ['started']) + ['started', 'tap']
+        assert events() == expected and not s.commits
+        s.enter()
+        wait_for(lambda: events() == expected + ['stop', 'accept\t0'] and s.commits == ['新句子'])
+
+    # The key hold spans both attempts. Starting over must not turn a
+    # release after 400 ms into a tap, or clear a pending Tab decision.
+    begin('error', hold=True)
+    wait_for(lambda: panel('正在重试 1/2'))
+    mode.write_text('plain')
+    assert s.key(0xff09, 0)
+    wait(.46)
+    assert s.key(up=True)
+    wait_for(lambda: any('原文' in str(p[4]) for p in s.panels))
+    wait(.25)
+    assert events() == ['started', 'started', 'stop'] and not s.commits
+    s.enter()
+    wait_for(lambda: s.commits == ['中文'])
+
+    for action in ('esc', 'focus', 'password', 'enter', 'trigger', 'release'):
+        begin('error', hold=action == 'release')
+        wait_for(lambda: panel('正在重试 1/2'))
+        wait(.08)
+        if action == 'esc':
+            assert s.key(0xff1b, 0)
+        elif action == 'focus':
+            s.ic.FocusOut()
+            s.ic.FocusIn()
+        elif action == 'password':
+            s.ic.SetCapability(8)
+            s.ic.SetCapability(s.normal_flags)
+        elif action == 'enter':
+            s.enter()
+        elif action == 'trigger':
+            s.tap()
+        else:
+            assert s.key(state=SUPER | (1 << 31)) and s.key(up=True)
+        wait(.35)
+        assert events() == ['started'] and not s.commits, action
+
+    for name, label in [('lost-input', '读取麦克风失败'), ('stop-error', '录音太短'),
+                        ('error', '识别报错')]:
+        begin(name)
+        if name == 'stop-error':
+            wait(.1)
+            s.enter()
+        wait_for(lambda: panel(label))
+        wait(.35)
+        assert events() == ['started'] * (3 if name == 'error' else 1)
+        assert panel('正在重试 2/2') == (name == 'error')
+        assert not s.commits
+        assert s.key(0xff1b, 0)
+    wait_for(lambda: not children.read_text().strip())
+    print('PASS  Startup recovery, bounded retries, cancellation, no restart after input or stop')
 
 
 def check(s):
@@ -466,3 +567,4 @@ if __name__ == '__main__':
     parser.add_argument('--addon', type=Path, required=True, help='Built or installed localvoice.conf')
     with private_fcitx(parser.parse_args().addon) as session:
         check(session)
+        check_startup(session)
