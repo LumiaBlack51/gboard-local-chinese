@@ -42,7 +42,7 @@ def main():
         sandbox.mkdir()
         # The process handling speech sees only the required helper programs and our
         # synthetic audio source. No real pw-record exists in its search path.
-        for name in ('setpriv', 'readlink', 'grep', 'dirname', 'stdbuf'):
+        for name in ('setpriv', 'readlink', 'cat', 'grep', 'dirname', 'stdbuf'):
             (sandbox / name).symlink_to(shutil.which(name))
         source = sandbox / 'pw-record'
         source.write_text(RECORDER)

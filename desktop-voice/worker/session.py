@@ -83,10 +83,15 @@ def run(wav=None):
         if not control.cancelled.is_set() and text:
             transmit('partial', text)
 
+    def retry(attempt):
+        alternatives.clear()
+        if os.environ.get('GBOARD_VOICE_RETRY') == '1' and not control.cancelled.is_set():
+            transmit('retry', f'{attempt}/{len(recognize.RETRY_DELAYS)}')
+
     preparation = Thread(target=load_lexicon, daemon=True)
     preparation.start()
     try:
-        text = recognize.run(wav=wav, on_partial=partial, control=control, hotwords=words(),
+        text = recognize.run(wav=wav, on_partial=partial, on_retry=retry, control=control, hotwords=words(),
                              on_alternative=alternatives.append, lexicon=lambda: lex[-1] if lex else None)
         if control.cancelled.is_set():
             return

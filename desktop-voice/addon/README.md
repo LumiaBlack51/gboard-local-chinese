@@ -56,6 +56,7 @@ cmake --install "$build" --prefix "$build/stage"
 | 方向 | 消息 | 用途 |
 |---|---|---|
 | 进程到插件 | `level<TAB>0…5` | 当前电平，0 为极弱 |
+| 进程到插件 | `retry<TAB>1/2` 或 `retry<TAB>2/2` | 插件设置 `GBOARD_VOICE_RETRY=1` 时显示识别重试进度。保留当前录音和停止后的超时期限，不启动新进程 |
 | 进程到插件 | `backend<TAB>状态` | ok 表示已收到 NPU 结果，timeout、unavailable、failed 表示退回主识别 |
 | 进程到插件 | `confirm<TAB>备选全文` | 代替 final，只有 Enter 才提交并回复 accept 0 |
 | 进程到插件 | `partial<TAB>当前文本` | 仅临时显示 |

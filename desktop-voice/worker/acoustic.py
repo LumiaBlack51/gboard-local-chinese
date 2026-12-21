@@ -12,14 +12,14 @@ def open_encoder(models):
 
 
 class Acoustic:
-    def __init__(self, models, cpu_factory, hotwords, control, rate, duration, silence):
+    def __init__(self, models, cpu_factory, hotwords, control, rate, duration, silence, *, cpu_only=False):
         self.npu = False
         self.control = control
         self.rate = rate
         self.cpu_factory = cpu_factory
         self.audio = bytearray()
         encoder = None
-        if requested():
+        if not cpu_only and requested():
             try:
                 encoder = open_encoder(models)
             except Exception:

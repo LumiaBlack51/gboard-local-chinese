@@ -44,6 +44,7 @@ def log(event):
         print(event, file=stream)
 
 assert os.environ.get('GBOARD_VOICE_LEVELS') == '1'
+assert os.environ.get('GBOARD_VOICE_RETRY') == '1'
 log('started')
 mode = (root / 'mode').read_text().strip()
 if mode == 'crash':
@@ -71,6 +72,9 @@ if mode not in ('confirm', 'wait-tap'):
     print('partial\t开始了', flush=True)
 if mode == 'meter':
     print('level\t3', flush=True)
+if mode == 'decoder-retry':
+    print('retry\t1/2')
+    print('level\t4', flush=True)
 for line in sys.stdin:
     log(line.strip())
     if line.strip() == 'tap':
@@ -82,6 +86,9 @@ for line in sys.stdin:
         continue
     if line.strip() != 'stop':
         break
+    if mode == 'decoder-retry':
+        print('retry\t2/2', flush=True)
+        time.sleep(.1)
     print('backend\tok')
     if mode == 'confirm':
         print('confirm\t备选文字', flush=True)
@@ -271,6 +278,16 @@ def check_startup(s):
     assert events() == ['started', 'started', 'stop'] and not s.commits
     s.enter()
     wait_for(lambda: s.commits == ['中文'])
+
+    # A live decoder can recover after the first level or after Enter.
+    # Neither case starts another microphone or commits an earlier partial.
+    begin('decoder-retry')
+    wait_for(lambda: panel('正在重试识别 1/2') and events() == ['started', 'tap'])
+    assert not s.panels[-1][0]
+    s.enter()
+    wait_for(lambda: panel('正在重试识别 2/2'))
+    wait_for(lambda: s.commits == ['新句子'] and events()[-1] == 'accept\t0')
+    assert events() == ['started', 'tap', 'stop', 'accept\t0']
 
     for action in ('esc', 'focus', 'password', 'enter', 'trigger', 'release'):
         begin('error', hold=action == 'release')

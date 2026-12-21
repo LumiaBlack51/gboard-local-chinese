@@ -22,6 +22,8 @@ class InputMeter:
         self.mode = 'hold'
         self.confirm = False
         self.result = 'cancelled'
+        self.decoder_retries = 0
+        self.decoder_error = None
 
     def npu_state(self, status):
         self.npu = status
@@ -61,9 +63,12 @@ class InputMeter:
         return 'unclear', f'已录 {self.duration_ms / 1000:.1f} 秒，未听清，请重试'
 
     def report(self):
-        return dict(result=self.result, mode=self.mode, audio_ms=self.duration_ms, first_audio_ms=self.first,
+        data = dict(result=self.result, mode=self.mode, audio_ms=self.duration_ms, first_audio_ms=self.first,
                     peak=self.peak, max_rms=self.strongest,
                     rms=round(math.sqrt(self.energy / max(1, self.frames))), npu=self.npu, encoder=self.encoder)
+        if self.decoder_error:
+            data.update(decoder_error=self.decoder_error, decoder_retries=self.decoder_retries)
+        return data
 
     def publish(self):
         # Single most recent operation in the session's private runtime directory.

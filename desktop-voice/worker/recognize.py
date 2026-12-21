@@ -27,6 +27,7 @@ SEGMENT_SECONDS = 30  # Limit a decoder state / Whisper request, never the micro
 END_SILENCE = 1.5
 MAX_BYTES = RATE * 2 * SEGMENT_SECONDS
 CHUNK = RATE // 10 * 2  # 100 ms of signed little-endian PCM16
+RETRY_DELAYS = (.25, .6)
 MODELS = Path(os.environ.get("GBOARD_VOICE_HOME") or "~/.local/share/gboard-local-voice").expanduser() / "models"
 
 
@@ -229,13 +230,13 @@ def _punctuation(sh):
         return None
 
 
-def _decode(chunks, control, on_partial, hotwords, backup, drained=None, on_long=None):
+def _decode(chunks, control, on_partial, hotwords, backup, drained=None, on_long=None, *, cpu_only=False):
     """An endpoint only rolls decoder state. No partial is committed to the application."""
     import sherpa_onnx as sh
 
     control.check()
     acoustic = Acoustic(MODELS, lambda words: _recognizer(sh, words), hotwords, control,
-                        RATE, SEGMENT_SECONDS, END_SILENCE)
+                        RATE, SEGMENT_SECONDS, END_SILENCE, cpu_only=cpu_only)
     predict = _punctuation(sh)
     segments = []
     recent = partial = ""
@@ -390,13 +391,90 @@ def _qwen(chunks, control, partial, hotwords, lexicon, on_alternative):
     return result.text
 
 
-def run(wav=None, on_partial=None, control=None, hotwords=(), on_alternative=None, lexicon=lambda: None):
+def _live(chunks, control, decode, on_retry):
+    """Retry the decoder on the same input, never restart or re-meter capture."""
+    source = iter(chunks)
+    saved = []
+    size = 0
+
+    def replay():
+        nonlocal size
+        yield from saved
+        for chunk in source:
+            if size <= MAX_BYTES:
+                size += len(chunk)
+                if size <= MAX_BYTES:
+                    saved.append(chunk)
+                else:
+                    # A suffix alone must never replace an entire dictation.
+                    saved.clear()
+            yield chunk
+
+    meter = control.meter
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        control.check()
+        try:
+            return decode(replay(), attempt)
+        except (VoiceError, Cancelled, BrokenPipeError, ConnectionResetError):
+            raise
+        except Exception as exc:
+            control.check()
+            # Before capture starts the addon's startup timer owns recovery.
+            meter.decoder_error = type(exc).__name__
+            if (not size and not meter.frames) or size > MAX_BYTES or attempt == len(RETRY_DELAYS):
+                meter.result = 'decoder_error'
+                raise
+        meter.decoder_retries = attempt + 1
+        if on_retry:
+            on_retry(attempt + 1)
+        if control.cancelled.wait(RETRY_DELAYS[attempt]):
+            raise Cancelled()
+
+
+def run(wav=None, on_partial=None, control=None, hotwords=(), on_alternative=None, lexicon=lambda: None,
+        on_retry=None):
     """Return one transcript. WAV mode never launches a recorder.
 
     on_alternative(str) receives at most one formatted, distinct NPU transcript
     for explicit selection. The callback runs on the calling thread before return.
     """
     control = control or Control()
+
+    def decode(chunks, attempt):
+        # A hotword generator may already be consumed. The last attempt
+        # bypasses both accelerators and all optional vocabulary.
+        cpu_only = attempt == len(RETRY_DELAYS)
+        result = _recognize(chunks, wav, on_partial, control, hotwords if not attempt else (),
+                            on_alternative, lexicon, cpu_only=cpu_only)
+        meter = control.meter
+        if cpu_only and meter.frames and (meter.strongest < 40 or meter.duration_ms < 300):
+            meter.result = 'retry_confirm'
+            meter.confirm = True
+        return result
+
+    try:
+        with _audio(wav, control) as chunks:
+            if wav is not None:
+                return decode(chunks, 0)
+            return _live(chunks, control, decode, on_retry)
+    except Cancelled:
+        raise
+    except VoiceError:
+        control.check()
+        raise
+    except Exception as exc:
+        control.check()
+        if control.meter.decoder_retries:
+            raise VoiceError("自动重试后仍无法识别，请检查语音模型和运行环境") from exc
+        raise VoiceError("离线识别失败，请检查语音模型和运行环境") from exc
+
+
+def _recognize(chunks, wav, on_partial, control, hotwords, on_alternative, lexicon, *, cpu_only):
+    if cpu_only:
+        control.meter.encoder = 'fallback'
+        control.meter.npu_state('off')
+    elif os.environ.get('GBOARD_VOICE_BACKEND') == 'qwen':
+        return _qwen(chunks, control, on_partial, hotwords, lexicon, on_alternative)
     npu = pool = pending = None
 
     def release_second_pass():
@@ -416,14 +494,12 @@ def run(wav=None, on_partial=None, control=None, hotwords=(), on_alternative=Non
             pending = pool.submit(npu.transcribe, bytes(pcm))
 
     try:
-        with _audio(wav, control) as chunks:
-            if os.environ.get('GBOARD_VOICE_BACKEND') == 'qwen':
-                return _qwen(chunks, control, on_partial, hotwords, lexicon, on_alternative)
-            npu = _open_npu(control.meter) if on_alternative is not None else None
-            pcm = bytearray() if npu is not None or wav is None else None
-            raw, predict = _decode(chunks, control, on_partial, hotwords, pcm,
-                                   drained=launch_second_pass if npu is not None else None,
-                                   on_long=release_second_pass)
+        if not cpu_only and on_alternative is not None:
+            npu = _open_npu(control.meter)
+        pcm = bytearray() if npu is not None or wav is None else None
+        raw, predict = _decode(chunks, control, on_partial, hotwords, pcm,
+                               drained=launch_second_pass if npu is not None else None,
+                               on_long=release_second_pass, cpu_only=cpu_only)
         control.check()
         if not raw and wav is None:
             meter = control.meter
@@ -461,14 +537,6 @@ def run(wav=None, on_partial=None, control=None, hotwords=(), on_alternative=Non
                 on_alternative(alternative)
         control.check()
         return result
-    except Cancelled:
-        raise
-    except VoiceError:
-        control.check()
-        raise
-    except Exception as exc:
-        control.check()
-        raise VoiceError("离线识别失败，请检查语音模型和运行环境") from exc
     finally:
         if npu is not None:
             npu.close()

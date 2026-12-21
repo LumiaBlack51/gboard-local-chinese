@@ -132,7 +132,7 @@ class LocalVoice final : public AddonInstance, public TrackableObject<LocalVoice
         std::string im;
         std::optional<std::pair<unsigned, unsigned>> cursor;
         std::optional<Rect> rect;
-        std::string buffer, original, corrected, partial, backend;
+        std::string buffer, original, corrected, partial, backend, decoderRetry;
         uint64_t started = 0;
         int level = -1;
         bool repeated = false;
@@ -559,6 +559,12 @@ private:
                 session_.level = level;
                 showListening();
             }
+        } else if (f.size() == 2 && f[0] == "retry" && (f[1] == "1/2" || f[1] == "2/2")) {
+            // Replay is internal to the decoder. Keep the same worker, key
+            // state, and post-stop deadline, and discard its stale preview.
+            session_.partial.clear();
+            session_.decoderRetry = "正在重试识别 " + f[1];
+            showListening();
         } else if (f.size() == 2 && f[0] == "backend") {
             if (f[1] == "ok") {
                 session_.backend = "CPU + NPU  ";
@@ -568,6 +574,7 @@ private:
                 session_.backend = "CPU  ";
             }
         } else if (f.size() == 2 && (f[0] == "partial" || f[0] == "segment")) {
+            session_.decoderRetry.clear();
             session_.partial = excerpt(f[1]);
             showListening();
         } else if (f.size() == 2 && f[0] == "confirm" && session_.terms.empty()) {
@@ -607,7 +614,8 @@ private:
 
     void showListening() {
         if (session_.phase == Phase::Processing) {
-            status("正在识别  ", session_.partial, "Esc 取消");
+            status(session_.decoderRetry.empty() ? "正在识别  " : session_.decoderRetry,
+                   session_.partial, "Esc 取消");
             return;
         }
         static const char *const meter[] = {"声音很小", "▮····", "▮▮···",
@@ -617,6 +625,7 @@ private:
             label += meter[session_.level];
             label += "  ";
         }
+        label += session_.decoderRetry;
         if (session_.handsFree) {
             status(label, session_.partial, "Enter 或再按快捷键结束  ·  Esc 取消");
         } else {

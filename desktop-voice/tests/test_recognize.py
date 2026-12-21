@@ -52,6 +52,102 @@ class TextPolicyTests(unittest.TestCase):
         self.assertEqual(text.finish("你好！"), "你好！")
 
 
+@patch.dict(os.environ, GBOARD_VOICE_BACKEND="qwen")
+class DecoderRetryTests(unittest.TestCase):
+    def setUp(self):
+        self.ctl = voice.Control()
+        self.events = []
+        self.audio = [bytes([i, 0]) * 1600 for i in range(50, 55)]
+        self.enterContext(patch.object(voice, 'RETRY_DELAYS', (0, 0)))
+
+    def recording(self):
+        for chunk in self.audio:
+            self.ctl.meter.feed(chunk)
+            yield chunk
+        self.ctl.stop()
+
+    def run_live(self, qwen, **kwargs):
+        with patch.object(voice, '_audio', return_value=nullcontext(self.recording())) as capture, \
+                patch.object(voice, '_qwen', side_effect=qwen):
+            try:
+                return voice.run(control=self.ctl, on_retry=self.events.append, **kwargs)
+            finally:
+                capture.assert_called_once()
+
+    def test_replay_prefix_and_continue_without_metering_twice(self):
+        def decode(chunks, *_):
+            if not self.events:
+                self.assertEqual(next(chunks), self.audio[0])
+                raise RuntimeError('private exception message')
+            self.assertEqual(list(chunks), self.audio)
+            return '恢复成功'
+
+        self.assertEqual(self.run_live(decode), '恢复成功')
+        self.assertEqual(self.events, [1])
+        report = self.ctl.meter.report()
+        self.assertEqual(report['audio_ms'], 500)
+        self.assertEqual(report['decoder_retries'], 1)
+        self.assertEqual(report['decoder_error'], 'RuntimeError')
+        self.assertNotIn('private', str(report))
+
+    def test_retry_after_stop_then_cpu_only(self):
+        def fail(chunks, *_):
+            self.assertEqual(list(chunks), self.audio)
+            self.assertTrue(self.ctl.stopped.is_set())
+            raise OSError()
+
+        def cpu(chunks, control, partial, words, backup, **options):
+            self.assertTrue(options['cpu_only'])
+            self.assertFalse(words)
+            self.assertEqual(list(chunks), self.audio)
+            return '成功', None
+
+        with patch.object(voice, '_decode', side_effect=cpu), patch.object(voice, '_open_npu') as npu:
+            self.assertEqual(self.run_live(fail, on_alternative=self.fail), '成功。')
+            npu.assert_not_called()
+        self.assertEqual(self.events, [1, 2])
+
+    def test_persistent_fault_stops_after_two_retries(self):
+        self.ctl.meter.feed(self.audio[0])
+        with patch.object(voice, '_decode', side_effect=RuntimeError), \
+                self.assertRaisesRegex(voice.VoiceError, '自动重试后'):
+            self.run_live(RuntimeError)
+        self.assertEqual(self.events, [1, 2])
+        self.assertEqual(self.ctl.meter.result, 'decoder_error')
+
+    def test_weak_cpu_recovery_still_requires_confirmation(self):
+        self.ctl.meter.feed(b'\x10\x00' * 16000)
+        with patch.object(voice, '_decode', return_value=('可能的识别结果', None)):
+            self.run_live(RuntimeError)
+        self.assertTrue(self.ctl.meter.confirm)
+        self.assertEqual(self.events, [1, 2])
+
+    def test_cancel_during_backoff(self):
+        def cancel(attempt):
+            self.events.append(attempt)
+            self.ctl.cancel()
+
+        self.ctl.meter.feed(self.audio[0])
+        with patch.object(voice, '_audio', return_value=nullcontext(iter(()))), \
+                patch.object(voice, '_qwen', side_effect=RuntimeError) as decoder, \
+                self.assertRaises(voice.Cancelled):
+            voice.run(control=self.ctl, on_retry=cancel)
+        self.assertEqual(self.events, [1])
+        decoder.assert_called_once()
+
+    def test_never_replay_truncated_audio_or_retry_input_errors(self):
+        def fail(chunks, *_):
+            list(chunks)
+            raise RuntimeError()
+
+        with patch.object(voice, 'MAX_BYTES', voice.CHUNK), self.assertRaises(voice.VoiceError):
+            self.run_live(fail)
+        self.assertFalse(self.events)
+        with self.assertRaisesRegex(voice.VoiceError, '静音'):
+            self.run_live(voice.VoiceError('静音'))
+        self.assertFalse(self.events)
+
+
 @patch.object(voice.subprocess, "Popen")
 class WorkerTests(unittest.TestCase):
     def test_no_microphone_before_start(self, popen):

@@ -50,9 +50,11 @@ public:
         // Advertise the extended protocol only to our worker. Older modules
         // can still use an updated worker while Fcitx awaits its next reload.
         char levels[] = "GBOARD_VOICE_LEVELS=1";
-        std::vector<char *> env{levels};
+        char retry[] = "GBOARD_VOICE_RETRY=1";
+        std::vector<char *> env{levels, retry};
         for (char **entry = environ; *entry; ++entry) {
-            if (std::string_view(*entry).find("GBOARD_VOICE_LEVELS=") != 0) {
+            std::string_view name(*entry);
+            if (name.find("GBOARD_VOICE_LEVELS=") != 0 && name.find("GBOARD_VOICE_RETRY=") != 0) {
                 env.push_back(*entry);
             }
         }
