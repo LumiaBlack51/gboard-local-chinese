@@ -1,0 +1,18 @@
+{
+  "installed_sha256": {
+    "keyboard/base.apk": "e013154b6452281bde3465ffe9ac014d84e2d25c891baeb56d4599e807ec4857",
+    "keyboard/split_brella_feature_split.apk": "c780727330bf9f7c9540defd66be436eee6a66941aa8ea33202b19650e74b9be",
+    "keyboard/split_config.xxxhdpi.apk": "ede84fbe2afbb547e736905e19a7e94de6e699a405eed0bd1392a0e330f29dd3",
+    "keyboard/split_tenoranimation_feature_split.apk": "2560f880010f1b5808c4b5c66c8b0f2b17f43f084abaa0fd5a9706a1ca7a58b8",
+    "updater/base.apk": "67cb0537089d568d712addff47325d67853c789195444912718529dd2b15002c",
+    "voice/base.apk": "48b02073d4dffa1e826dfbb19ddf86355e6c06befe18e910a4e8662a68ea0c1a"
+  },
+  "source": "Synthetic InputConnection in keyboard and the installed Linux voice worker. Paired hourly sync jobs run on demand.",
+  "private_edit_ignored": true,
+  "first_edit_phone": "suggestion",
+  "phone_to_linux": "suggestion",
+  "one_confirmation_per_device": "automatic on Android and Linux",
+  "different_context_unchanged": true,
+  "synthetic_pair_removed": true,
+  "temporary_check_package_removed": true
+}

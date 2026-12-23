@@ -17,7 +17,7 @@ public final class VoiceHook {
   public static final String HELPER="local.gboard.voice";
   private static Run active;private static Method eventCode;
   private static class Run {
-    InputMethodService service;EditorInfo editor;
+    InputMethodService service;EditorInfo editor;VoiceEdits.Choice choice;boolean skip;String beforeEdit;
     AlertDialog dialog;TextView status;SpeechRecognizer recognizer;MicrophonePipe audio;ProofreadClient proof;boolean started,cancel,fixture,failed;String result="",original="";
   }
   public static boolean handle(Object owner,Object event){
@@ -39,6 +39,7 @@ public final class VoiceHook {
     }catch(Throwable failure){if(active!=null&&active.service==owner)cancel(active);android.util.Log.e("LocalVoice","Voice panel failed",failure);Toast.makeText((Context)owner,"本地语音暂不可用",Toast.LENGTH_SHORT).show();return true;}
   }
   private static void show(InputMethodService service,EditorInfo editor){
+    VoiceLearning.clear();
     Run run=new Run();run.service=service;run.editor=editor;active=run;
     run.status=new TextView(service);run.status.setTextSize(19);run.status.setPadding(36,28,36,28);
     run.fixture=Diagnostics.isDebug(service)&&new File(service.getNoBackupFilesDir(),"voice-test.pcm").isFile();
@@ -62,12 +63,12 @@ public final class VoiceHook {
     if(run.dialog!=null)run.dialog.dismiss();
   }
   public static void inputStarted(Object owner,EditorInfo editor,boolean restarting){
-    VoiceUndo.clear();if(!allowsVoice(editor))VoiceWarmup.hide(owner);
+    VoiceLearning.clear();VoiceUndo.clear();if(!allowsVoice(editor))VoiceWarmup.hide(owner);
     Run run=active;if(run==null||run.service!=owner)return;
     if(restarting&&sameEditor(run.editor,editor)){run.editor=editor;return;}
     cancel(run);
   }
-  private static boolean allowsVoice(EditorInfo editor){
+  static boolean allowsVoice(EditorInfo editor){
     if(editor==null||(editor.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0)return false;
     int variation=editor.inputType&0xfff;
     return variation!=0x81&&variation!=0x91&&variation!=0xe1&&variation!=0x12;
@@ -83,14 +84,14 @@ public final class VoiceHook {
     cancel(run);return false;
   }
   public static void shown(Object owner){if(owner instanceof InputMethodService)VoiceWarmup.shown((InputMethodService)owner);}
-  public static void hidden(Object owner){VoiceWarmup.hide(owner);VoiceUndo.clear();Run run=active;if(run!=null&&run.service==owner){Diagnostics.trace(run.service,"keyboard hidden; cancelling");cancel(run);}}
+  public static void hidden(Object owner){VoiceLearning.clear();VoiceWarmup.hide(owner);VoiceUndo.clear();Run run=active;if(run!=null&&run.service==owner){Diagnostics.trace(run.service,"keyboard hidden; cancelling");cancel(run);}}
   private static void commit(Run run){
     if(!current(run))return;
     run.result=VoiceText.finishUtterance(run.result);
     InputConnection connection=run.service.getCurrentInputConnection();
     boolean ok=false;try{ok=connection!=null&&connection.commitText(run.result,1);}catch(RuntimeException error){android.util.Log.e("LocalVoice","Text commit failed",error);}
     Diagnostics.trace(run.service,"commit result="+ok+"; chars="+run.result.length());
-    if(ok){EnhancedHook.voiceCommitted(run.result);active=null;run.dialog.dismiss();try{VoiceUndo.offer(run.service,connection,run.original,run.result);}catch(RuntimeException ignored){}}
+    if(ok){EnhancedHook.voiceCommitted(run.result);active=null;run.dialog.dismiss();try{VoiceLearning.committed(run.service,connection,run.choice!=null&&run.choice.automatic?run.beforeEdit:run.original,run.result,run.choice);}catch(RuntimeException ignored){}}
     else{run.status.setText(run.result+"\n\n文字未填入，请点「填入文字」重试。");Button retry=run.dialog.getButton(AlertDialog.BUTTON_POSITIVE);retry.setText("填入文字");retry.setEnabled(true);retry.setOnClickListener(v->commit(run));}
   }
   private static void failure(Run run,String message){
@@ -131,7 +132,7 @@ public final class VoiceHook {
   private static void proofread(Run run,String text){
     run.original=VoiceText.sentenceCase(text);run.result=run.original;
     run.status.setText(run.original+"\n\n正在本地校对…");Button skip=run.dialog.getButton(AlertDialog.BUTTON_POSITIVE);skip.setText("使用原文");skip.setEnabled(true);
-    skip.setOnClickListener(v->{if(run.proof!=null){run.proof.cancel();run.proof=null;}run.result=run.original;commit(run);});
+    skip.setOnClickListener(v->{run.skip=true;if(run.proof!=null){run.proof.cancel();run.proof=null;}run.result=run.original;commit(run);});
     run.proof=new ProofreadClient(run.service,run.original,new ProofreadClient.Callback(){
       public void progress(String message){if(current(run))run.status.setText(run.original+"\n\n"+message);}
       public void complete(String result){
@@ -139,7 +140,13 @@ public final class VoiceHook {
         run.proof=null;
         // The independently installed proofreader may still be an older version.
         run.result=VoiceText.sameNumbers(run.original,result)?result:run.original;
-        commit(run);
+        run.beforeEdit=VoiceText.finishUtterance(run.result);
+        VoiceLearning.review(run.service,run.beforeEdit,choice->{
+          if(run.skip||!current(run))return;
+          run.choice=choice;
+          if(choice!=null&&choice.automatic)run.result=choice.text;
+          commit(run);
+        });
       }
     });run.proof.start();
   }

@@ -64,6 +64,19 @@ def sync(config_path, rime):
             for key,n in parse(cloud.read_bytes()).items(): words[key]=max(words.get(key,0),n)
         pending=set()
         raw=packet(words,local_learning(args.rime,native,pending))
+        voice = b''
+        voice_status = 'disabled'
+        if (args.rime/'voice-local/sync.key').is_file():
+            try:
+                import voice_sync
+                voice = voice_sync.upload(args.rime)
+                if voice and len(raw)+len(voice) <= MAX_BYTES:
+                    raw += voice
+                    voice_status = 'unsupported'
+                else:
+                    voice_status = 'skipped'
+            except Exception:
+                voice_status = 'local-error'
         if config.get('systemTrust',False):
             tls=ssl.create_default_context()
         else:
@@ -88,6 +101,7 @@ def sync(config_path, rime):
             with opener.open(request,timeout=15) as incoming:
                 body=incoming.read(MAX_BYTES+1)
                 learning_supported=incoming.headers.get('X-Phrase-Learning')=='1'
+                voice_supported=incoming.headers.get('X-Voice-Edits')=='1'
             merged=parse(body)
             learned=parse_learning(body)
             if not powered(): return
@@ -97,7 +111,14 @@ def sync(config_path, rime):
             if learning_supported:
                 data=encode_learning(learned,comments=False)
                 atomic(args.rime/'cloud-learning.tsv',('# snapshot '+hashlib.sha256(data).hexdigest()+'\n').encode()+data)
-            save_status(args.config.parent,{'success':True,'words':len(merged),'learning_supported':learning_supported,'learned_words':len(learned),'pending_learning_codes':len(pending)})
+            peers = 0
+            if voice_status == 'unsupported' and voice_supported:
+                try:
+                    peers = voice_sync.receive(args.rime,body)
+                    voice_status = 'synced'
+                except Exception:
+                    voice_status = 'peer-error'
+            save_status(args.config.parent,{'voice_edits':voice_status,'peer_corrections':peers,'success':True,'words':len(merged),'learning_supported':learning_supported,'learned_words':len(learned),'pending_learning_codes':len(pending)})
             print('Phrase sync complete:',len(merged),'words;',len(learned),'learned entries')
         finally:
             stopped.set();watcher.join(timeout=1)

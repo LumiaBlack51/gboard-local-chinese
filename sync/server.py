@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Socket-activated HTTPS phrase union, with independently revocable device tokens."""
 import argparse
+import base64
 import hashlib
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import os
@@ -19,9 +20,37 @@ def database(path):
     db.execute('CREATE TABLE IF NOT EXISTS learning (device TEXT, word TEXT, code TEXT, count INTEGER NOT NULL, last INTEGER NOT NULL, source_last INTEGER, PRIMARY KEY(device,word,code))')
     if 'source_last' not in {row[1] for row in db.execute('PRAGMA table_info(learning)')}:
         db.execute('ALTER TABLE learning ADD COLUMN source_last INTEGER')
+    db.execute('CREATE TABLE IF NOT EXISTS voice_edits (device TEXT PRIMARY KEY, payload BLOB NOT NULL)')
     return db
 
-def exchange(db, words, learned=None, device=None, now=None):
+
+def voice_snapshot(raw):
+    lines = [row[8:] for row in raw.splitlines() if row.startswith(b'# voice\t')]
+    if not lines:
+        return None
+    if len(lines) != 1 or len(lines[0]) > 1500000:
+        raise ValueError('invalid voice envelope')
+    payload = base64.b64decode(lines[0],validate=True)
+    if not 31 <= len(payload) <= (1 << 20)+28:
+        raise ValueError('invalid voice size')
+    return payload
+
+
+def exchange_voice(db, device, payload):
+    # Authenticated clients publish a complete local snapshot, including removals.
+    # Do not return the sender's copy or expose corrections to legacy clients.
+    if payload is None:
+        return b''
+    db.execute('INSERT INTO voice_edits VALUES(?,?) ON CONFLICT(device) DO UPDATE SET payload=excluded.payload',
+               (device, payload))
+    result = bytearray()
+    for row, in db.execute('SELECT payload FROM voice_edits JOIN devices ON device=name WHERE device<>? ORDER BY device', (device,)):
+        result.extend(b'# voice\t'+base64.b64encode(row)+b'\n')
+        if len(result) > 5*1024*1024:
+            raise ValueError('voice union exceeds limit')
+    return bytes(result)
+
+def exchange(db, words, learned=None, device=None, now=None, voice=None):
     # Check the full union before writing; retries cannot inflate weights.
     with db:
         total = dict(((w, c), n) for w, c, n in db.execute('SELECT word,code,weight FROM words'))
@@ -58,7 +87,10 @@ def exchange(db, words, learned=None, device=None, now=None):
         # snapshots cannot inflate counters or feed the aggregate back as local use.
         combined = {(w, c): (n, stamp) for w, c, n, stamp in db.execute(
             'SELECT word,code,min(1000000,sum(count)),max(last) FROM learning GROUP BY word,code')}
-        return packet(total, combined)
+        result = packet(total, combined) + exchange_voice(db,device,voice)
+        if len(result) > MAX_BYTES:
+            raise ValueError('response too large')
+        return result
 
 class Server(HTTPServer):
     def get_request(self):
@@ -81,6 +113,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Phrase-Learning', '1')
+        self.send_header('X-Voice-Edits', '1')
         self.end_headers()
         self.wfile.write(data)
     def do_POST(self):
@@ -103,7 +136,7 @@ class Handler(BaseHTTPRequestHandler):
                 raw = self.rfile.read(length)
                 if len(raw) != length:
                     self.reply(400); return
-                body = exchange(db, parse(raw), parse_learning(raw), device[0])
+                body = exchange(db, parse(raw), parse_learning(raw), device[0], voice=voice_snapshot(raw))
             except (ValueError, UnicodeError):
                 self.reply(400); return
         self.reply(200, body)
@@ -124,6 +157,7 @@ def main():
             db.execute('INSERT OR REPLACE INTO devices VALUES(?,?)', (args.add_device, hashlib.sha256(token.encode()).hexdigest()))
             print(token); return
         if args.revoke_device:
+            db.execute('DELETE FROM voice_edits WHERE device=?', (args.revoke_device,))
             db.execute('DELETE FROM devices WHERE name=?', (args.revoke_device,)); return
     server = Server(('0.0.0.0', args.port), Handler, bind_and_activate=False)
     if os.environ.get('LISTEN_FDS') == '1' and int(os.environ.get('LISTEN_PID', '0')) == os.getpid():

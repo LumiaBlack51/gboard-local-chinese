@@ -65,7 +65,7 @@ public final class PhraseSync extends JobService {
   private void sync(JobParameters params)throws Exception {
     stage="export";
     guard();Bundle status=getContentResolver().call(PROVIDER,"status",null,options());if(status==null||!status.getBoolean("ok"))throw new IOException("keyboard busy");
-    byte[] upload;try(InputStream in=getContentResolver().openInputStream(Uri.withAppendedPath(PROVIDER,"export").buildUpon().appendQueryParameter("allow_battery",Boolean.toString(allowBattery())).build())){upload=read(in);}
+    byte[] upload;try(InputStream in=getContentResolver().openInputStream(Uri.withAppendedPath(PROVIDER,"export").buildUpon().appendQueryParameter("allow_battery",Boolean.toString(allowBattery())).appendQueryParameter("voice","1").build())){upload=read(in);}
     guard();stage="network";JSONObject config=new JSONObject(prefs(this).getString("config","{}"));
     final String pin=config.optString("certificateSha256","");
     TrustManager[] trust={new X509TrustManager(){public X509Certificate[] getAcceptedIssuers(){return new X509Certificate[0];}public void checkClientTrusted(X509Certificate[] c,String a)throws CertificateException{throw new CertificateException("client");}public void checkServerTrusted(X509Certificate[] chain,String auth)throws CertificateException{
@@ -86,8 +86,43 @@ public final class PhraseSync extends JobService {
     stage="merge_learning";
     if(learningSupported)PhraseBatches.send(learned,rows->LearningFile.encode(rows,false),bytes->mergeBatch("merge_learning","learning",bytes));
     guard();
-    prefs(this).edit().putBoolean("learning_synced",learningSupported).putInt("learned_words",learningSupported?learned.size():0).commit();
+    int corrections=-1;
+    if("1".equals(connection.getHeaderField("X-Voice-Edits"))&&hasVoice(upload)){
+      guard();stage="merge_voice";
+      try{corrections=mergeVoice(download);}catch(Exception unavailable){corrections=-2;}
+    }
+    guard();
+    android.util.Log.i("PhraseSync","voice_peer_rows="+corrections);
+    prefs(this).edit().putInt("voice_peer_rows",corrections).putBoolean("learning_synced",learningSupported).putInt("learned_words",learningSupported?learned.size():0).commit();
   }
+  private static boolean hasVoice(byte[] data){
+    for(int i=0;i+8<data.length;i++){
+      if((i==0||data[i-1]=='\n')&&data[i]=='#'&&data[i+1]==' '&&data[i+2]=='v'&&data[i+3]=='o'
+              &&data[i+4]=='i'&&data[i+5]=='c'&&data[i+6]=='e'&&data[i+7]=='\t')return true;
+    }
+    return false;
+  }
+
+  private int mergeVoice(byte[] download)throws IOException{
+    // Only encrypted envelopes cross this boundary. A single read-only descriptor
+    // allows the keyboard to authenticate all peers before replacing its snapshot.
+    File tmp=File.createTempFile("voice-", ".tmp",getCacheDir());
+    try {
+      try(BufferedReader in=new BufferedReader(new InputStreamReader(new ByteArrayInputStream(download),"UTF-8"));
+          FileOutputStream out=new FileOutputStream(tmp)){
+        String line;
+        while((line=in.readLine())!=null)if(line.startsWith("# voice\t"))out.write((line+"\n").getBytes("US-ASCII"));
+      }
+      guard();
+      try(ParcelFileDescriptor fd=ParcelFileDescriptor.open(tmp,ParcelFileDescriptor.MODE_READ_ONLY)){
+        Bundle b=options();b.putParcelable("voice",fd);
+        Bundle result=getContentResolver().call(PROVIDER,"merge_voice",null,b);
+        if(result==null||!result.getBoolean("ok"))throw new IOException("voice deferred");
+        return result.getInt("corrections");
+      }
+    } finally {tmp.delete();}
+  }
+
   private void mergeBatch(String method,String key,byte[] bytes)throws IOException {
     guard();
     Bundle batch=options();batch.putByteArray(key,bytes);

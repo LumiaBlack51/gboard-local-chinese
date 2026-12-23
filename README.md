@@ -4,6 +4,12 @@
 
 代码仓库公开，正式安装包位于 [最新 Release](https://github.com/LumiaBlack51/gboard-local-chinese/releases/latest)。APK 包含原 Gboard 闭源代码，新增源码不改变第三方代码及数据的许可。签名私钥不在仓库或 Release 中。
 
+## 手机离线语音预览版
+
+[下载 1.3.12 语音预览版](https://github.com/LumiaBlack51/gboard-local-chinese/releases/tag/v1.3.12-voice.1)。仅在骁龙 8 Elite（SM8750，Hexagon v79）的 PLQ110 上验证，需手动安装。其他机型建议继续用稳定版。语音组件 7 约 1.97 GB，安装后无法用版本 6 直接覆盖降级。
+
+手机使用 Zipformer 实时预览，停顿后由 [Qwen3-ASR 0.6B](enhanced/qwen/README.md) 在本地完成识别。键盘可学习听写上屏后 60 秒内的短词修改。手机和 Linux 另行配对后可[加密共享改词记录](docs/VOICE-LEARNING.md)。[真机合成语音测试](tests/results/phone-qwen-sm8750.json)覆盖 40 条样本，其中 37 条命中目标词。这个指标只衡量指定词语的识别情况。
+
 ## Linux 桌面语音输入
 
 [桌面语音插件](desktop-voice/README.md)接入 Fcitx5 和雾凇拼音。轻按 Win+V 后说话，停顿时继续录音，按回车结束并填入，按 Esc 取消。也可以按住说话、松开结束。按 Tab 可选词或记住术语。语音进程按次启动，支持本地中英混合词库和 Intel NPU 加速。桌面版独立安装，不包含在手机 APK 中。

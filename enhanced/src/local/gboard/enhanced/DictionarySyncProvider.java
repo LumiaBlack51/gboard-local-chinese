@@ -29,6 +29,14 @@ public final class DictionarySyncProvider extends ContentProvider {
       }else if("merge_learning".equals(method)){
         byte[] raw=extras==null?null:extras.getByteArray("learning");if(raw==null||raw.length>512*1024)throw new IOException("invalid learning batch");
         List<LearningFile.Entry> rows=LearningFile.read(new ByteArrayInputStream(raw),false);allowed(allowBattery);LearningStore.mergeShared(getContext(),rows);
+      }else if("merge_voice".equals(method)){
+        ParcelFileDescriptor fd=extras==null?null:extras.getParcelable("voice");
+        if(fd==null)throw new IOException("missing voice envelope");
+        try(InputStream input=new ParcelFileDescriptor.AutoCloseInputStream(fd)){
+          if(!VoiceLearning.enabled(getContext())||fd.getStatSize()<0||fd.getStatSize()>5*1024*1024)
+            throw new IOException("voice disabled or too large");
+          result.putInt("corrections",VoiceLearning.store(getContext()).receive(input));
+        }catch(Exception error){throw new IOException("voice snapshot rejected");}
       }else if(!"status".equals(method))throw new IOException("unsupported method");
       result.putBoolean("ok",true);result.putInt("count",DictionaryStore.count(getContext()));
     }catch(IOException error){result.putBoolean("ok",false);result.putString("error",error.getMessage());}
@@ -45,6 +53,12 @@ public final class DictionarySyncProvider extends ContentProvider {
         File sync=new File(getContext().getNoBackupFilesDir(),"local-rime/user/sync");
         words=readSnapshots(sync,words,0,allowBattery);allowed(allowBattery);out.write(DictionaryFile.encode(words));
         out.write(LearningFile.encode(LearningStore.exportOwn(getContext()),true));
+        if("1".equals(uri.getQueryParameter("voice"))&&VoiceLearning.enabled(getContext())){
+          byte[] snapshot;
+          try{snapshot=VoiceLearning.store(getContext()).export();}
+          catch(Exception invalid){snapshot=new byte[0];}
+          out.write(snapshot);
+        }
       }catch(Throwable error){try{pipe[1].closeWithError("phrase export deferred");}catch(IOException ignored){}}},"PhraseExport").start();return pipe[0];
     }catch(IOException error){throw new FileNotFoundException(error.getMessage());}
   }

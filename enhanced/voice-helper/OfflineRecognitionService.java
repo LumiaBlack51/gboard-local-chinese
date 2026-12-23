@@ -15,7 +15,7 @@ public final class OfflineRecognitionService extends RecognitionService {
     if(getPackageManager().checkSignatures(caller.getUid(),android.os.Process.myUid())!=PackageManager.SIGNATURE_MATCH){callback.onError(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS);return;}
     new Thread(()->{try{VoiceBridge.prepare(getApplicationContext());callback.onSupportResult(new RecognitionSupport.Builder().addInstalledOnDeviceLanguage("zh-CN").addInstalledOnDeviceLanguage("en-US").build());}catch(Exception e){callback.onError(SpeechRecognizer.ERROR_CLIENT);}},"OfflineSpeech-Prepare").start();
   }
-  private static class Run {volatile boolean stop,cancel;boolean autoFinish,endpointFinished;volatile AudioRecord audio;ParcelFileDescriptor input;Callback callback;Context attributed;}
+  private static class Run {volatile boolean stop,cancel;boolean autoFinish,endpointFinished;volatile AudioRecord audio;ParcelFileDescriptor input;Callback callback;Context attributed;VoicePass pass;}
   protected void onStartListening(Intent request,Callback callback){
     if((getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)!=0)android.util.Log.i("OfflineSpeech","caller="+callback.getCallingUid()+"; service="+android.os.Process.myUid()+"; signatures="+getPackageManager().checkSignatures(callback.getCallingUid(),android.os.Process.myUid()));
     if(getPackageManager().checkSignatures(callback.getCallingUid(),android.os.Process.myUid())!=PackageManager.SIGNATURE_MATCH){try{callback.error(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS);}catch(Exception ignored){}return;}
@@ -39,7 +39,8 @@ public final class OfflineRecognitionService extends RecognitionService {
   private void stopAudio(Run run){AudioRecord a=run.audio;if(a!=null)try{a.stop();}catch(Exception ignored){}}
   private Bundle words(String text){Bundle result=new Bundle();result.putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION,new ArrayList<>(Collections.singletonList(text)));return result;}
   private void accept(Run run,long recognizer,StringBuilder committed,short[] samples,int length)throws Exception{
-    if(VoiceBridge.accept(recognizer,samples,length)){
+    if(VoiceBridge.accept(recognizer,samples,length)
+        &&(!run.autoFinish||run.pass==null||run.pass.canFinish())){
       VoiceBridge.append(committed,VoiceBridge.parse(VoiceBridge.result(recognizer,1),"text"));run.callback.partialResults(words(committed.toString()));
       if(run.autoFinish&&committed.length()>0){run.endpointFinished=true;run.stop=true;stopAudio(run);}
     }else{StringBuilder partial=new StringBuilder(committed);VoiceBridge.append(partial,VoiceBridge.parse(VoiceBridge.result(recognizer,0),"partial"));run.callback.partialResults(words(partial.toString()));}
@@ -49,6 +50,7 @@ public final class OfflineRecognitionService extends RecognitionService {
       long started=SystemClock.elapsedRealtime();recognizer=VoiceBridge.create(VoiceBridge.prepare(getApplicationContext()));if(recognizer==0)throw new IOException("Model unavailable");if(run.cancel)return;
       android.util.Log.i("OfflineSpeech","recognizer_ready_ms="+(SystemClock.elapsedRealtime()-started));
       if(run.input!=null){
+        run.pass=VoicePass.open(getApplicationContext(),()->run.cancel);
         run.callback.readyForSpeech(new Bundle());run.callback.beginningOfSpeech();
         // stopListening closes the producer. Drain all captured PCM through EOF,
         // including speech captured while the model was starting.
@@ -58,7 +60,10 @@ public final class OfflineRecognitionService extends RecognitionService {
             if(carry>=0&&n>0){samples[count++]=(short)(carry|((bytes[i++]&255)<<8));carry=-1;}
             while(i+1<n){samples[count++]=(short)((bytes[i]&255)|((bytes[i+1]&255)<<8));i+=2;}
             if(i<n)carry=bytes[i]&255;
-            if(count>0)accept(run,recognizer,committed,samples,count);
+            if(count>0){
+              if(run.pass!=null)run.pass.accept(samples,count);
+              accept(run,recognizer,committed,samples,count);
+            }
           }
         }
       }else if(fixture){
@@ -86,11 +91,15 @@ public final class OfflineRecognitionService extends RecognitionService {
       run.audio=null;if(audio!=null){try{audio.stop();}catch(Exception ignored){}audio.release();audio=null;}
       VoiceBridge.append(committed,VoiceBridge.parse(VoiceBridge.result(recognizer,2),"text"));VoiceBridge.destroy(recognizer);recognizer=0;
       if(run.cancel)return;run.callback.endOfSpeech();
-      long punctStart=SystemClock.elapsedRealtime();
-      String punctuated=VoiceBridge.punctuate(getApplicationContext(),committed.toString());
-      android.util.Log.i("OfflineSpeech","punctuation_ms="+(SystemClock.elapsedRealtime()-punctStart));
+      long finalStart=SystemClock.elapsedRealtime();
+      // Keep streaming preview and endpoint detection. Qwen supplies its own punctuation.
+      String refined=run.pass==null?"":run.pass.finish();
+      if(run.cancel)return;
+      String punctuated=refined.isEmpty()?VoiceBridge.punctuate(getApplicationContext(),committed.toString()):VoiceBridge.format(refined);
+      android.util.Log.i("OfflineSpeech",refined.isEmpty()?"final=zipformer":"final=qwen-htp");
+      android.util.Log.i("OfflineSpeech","final_processing_ms="+(SystemClock.elapsedRealtime()-finalStart));
       if(run.cancel)return;clear(run);Bundle result=words(punctuated);result.putBoolean("local_endpoint_finished",run.endpointFinished);run.callback.results(result);
     }catch(Throwable error){android.util.Log.e("OfflineSpeech","Recognition failed",error);if(!run.cancel)try{run.callback.error(SpeechRecognizer.ERROR_AUDIO);}catch(Exception ignored){}}
-    finally{closeInput(run);run.audio=null;if(audio!=null){try{audio.stop();}catch(Exception ignored){}audio.release();}if(recognizer!=0)VoiceBridge.destroy(recognizer);clear(run);if((getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)!=0)android.util.Log.i("OfflineSpeech","run closed; cancelled="+run.cancel+"; stopped="+run.stop);}
+    finally{if(run.pass!=null)run.pass.cancel();closeInput(run);run.audio=null;if(audio!=null){try{audio.stop();}catch(Exception ignored){}audio.release();}if(recognizer!=0)VoiceBridge.destroy(recognizer);clear(run);if((getApplicationInfo().flags&ApplicationInfo.FLAG_DEBUGGABLE)!=0)android.util.Log.i("OfflineSpeech","run closed; cancelled="+run.cancel+"; stopped="+run.stop);}
   }
 }

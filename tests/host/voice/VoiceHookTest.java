@@ -125,3 +125,9 @@ class EnhancedHook {static void finishActive(){} static void voiceCommitted(Stri
 class VoicePermissionActivity {}
 class VoiceUndo {static void clear(){} static void offer(Object... args){}}
 class VoiceWarmup {static void shown(Object owner){} static void hide(Object owner){}}
+class VoiceEdits {static class Choice {boolean automatic;String text;}}
+class VoiceLearning {
+  static void clear(){}
+  static void review(Object service,String s,java.util.function.Consumer<VoiceEdits.Choice> callback){callback.accept(null);}
+  static void committed(Object...args){}
+}
